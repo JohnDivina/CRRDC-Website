@@ -116,7 +116,7 @@ export const ParallaxHeroImages = ({
   return (
     <div
       className={cn(
-        "hero-floating-images pointer-events-none absolute inset-0 overflow-hidden",
+        "hero-floating-images pointer-events-none absolute inset-0 z-[1] overflow-hidden",
         className,
       )}
     >

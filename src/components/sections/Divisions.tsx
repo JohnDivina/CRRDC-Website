@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { RotateCw } from "lucide-react";
 import { CometCard } from "@/components/ui/comet-card";
@@ -37,10 +38,18 @@ function DivisionFlipCard({
         >
           {/* FRONT FACE */}
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center rounded-[16px] bg-[#0b1c11] p-8 text-center text-white"
+            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-[16px] bg-[#0b1c11] p-8 text-center text-white"
             style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
           >
-            <h3 className="text-lg font-bold leading-snug tracking-tight text-white text-balance sm:text-xl">
+            <Image
+              src={division.src}
+              alt={division.name}
+              fill
+              sizes="(max-width: 640px) 90vw, 270px"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-[#0b1c11]/60" />
+            <h3 className="relative z-10 text-lg font-bold leading-snug tracking-tight text-white text-balance sm:text-xl">
               {division.name}
             </h3>
           </div>
