@@ -7,19 +7,19 @@ import { ParallaxHeroImages } from "@/components/ui/parallax-hero-images";
 
 // Curated 6 pictures for the hero parallax
 const heroImages = [
-  "/images/hero/crrdc-hero-01.jpg",
-  "/images/hero/crrdc-hero-02.jpg",
-  "/images/hero/crrdc-hero-03.jpg",
-  "/images/hero/crrdc-hero-04.jpg",
-  "/images/hero/crrdc-hero-05.jpg",
-  "/images/hero/crrdc-hero-06.jpg",
+  "/images/hero/hero-pic1.jpg",
+  "/images/hero/hero-pic2.jpg",
+  "/images/hero/hero-pic3.jpg",
+  "/images/hero/hero-pic4.jpg",
+  "/images/hero/hero-pic5.jpg",
+  "/images/hero/hero-pic6.jpg",
 ];
 
 export function Hero() {
   return (
     <section
       id="about"
-      className="relative flex min-h-[84dvh] sm:min-h-[88dvh] w-full items-center justify-center overflow-hidden bg-[#fbfcf9] pt-24 pb-16"
+      className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[#fbfcf9] pt-24 pb-16"
     >
       {/* Hero Background Image (80% opacity) */}
       <Image
