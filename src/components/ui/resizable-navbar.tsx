@@ -119,7 +119,7 @@ export const NavBody = ({
       className={cn(
         "relative z-[60] mx-auto hidden flex-row items-center justify-between backdrop-blur-md lg:flex",
         visible
-          ? "w-[900px] max-w-[94vw] translate-y-3 rounded-full border border-neutral-200/80 bg-white/90 px-6 py-2.5 shadow-lg shadow-black/[0.04]"
+          ? "w-[1000px] max-w-[94vw] translate-y-3 rounded-full border border-neutral-200/80 bg-white/90 px-6 py-2.5 shadow-lg shadow-black/[0.04]"
           : "w-full max-w-full translate-y-0 rounded-none border-b border-neutral-200/80 bg-white/95 px-8 py-3.5 shadow-none",
         className,
       )}
@@ -144,7 +144,7 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
         <a
           onMouseEnter={() => setHovered(idx)}
           onClick={onItemClick}
-          className="relative px-3.5 py-1.5 text-neutral-600 transition-colors hover:text-neutral-900"
+          className="relative whitespace-nowrap px-3 py-1.5 text-neutral-600 transition-colors hover:text-neutral-900"
           key={`link-${idx}`}
           href={item.link}
         >

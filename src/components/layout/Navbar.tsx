@@ -22,6 +22,8 @@ export function AppNavbar() {
     { name: "Facilities", link: "#facilities" },
     { name: "Research", link: "#research" },
     { name: "Resources", link: "#resources" },
+    { name: "Articles", link: "#articles" },
+    { name: "Archive", link: "#archive" },
   ];
 
   return (
