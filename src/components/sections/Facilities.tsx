@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { AnimatedTestimonials } from "@/components/ui/animated-testimonials";
-
+import { FacilitiesCarousel } from "@/components/ui/facilities-carousel";
 const facilities = [
   {
     name: "Agro-biological Research Laboratory",
@@ -80,7 +79,7 @@ export function Facilities() {
   return (
     <section
       id="facilities"
-      className="relative overflow-hidden py-20 infrastructure-texture border-y border-neutral-200/80"
+      className="relative flex min-h-dvh w-full flex-col justify-center overflow-hidden pt-16 pb-6 sm:pt-20 sm:pb-8 infrastructure-texture border-y border-neutral-200/80"
     >
       {/* Subtle blueprint grid texture overlay */}
       <div className="pointer-events-none absolute inset-0 opacity-40">
@@ -109,9 +108,9 @@ export function Facilities() {
         </svg>
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 w-full">
         {/* Concise Section Header */}
-        <div className="mx-auto max-w-xl text-center mb-10">
+        <div className="mx-auto max-w-xl px-4 text-center mb-4 sm:mb-6 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
             Specialized R&amp;D Facilities &amp; Infrastructure
           </h2>
@@ -121,8 +120,8 @@ export function Facilities() {
           </p>
         </div>
 
-        {/* Aceternity — Animated Testimonials (Repurposed for Facilities) */}
-        <AnimatedTestimonials testimonials={facilities} autoplay />
+        {/* Full-Width Facilities Carousel */}
+        <FacilitiesCarousel facilities={facilities} autoplay />
       </div>
     </section>
   );
