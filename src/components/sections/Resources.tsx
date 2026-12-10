@@ -77,10 +77,10 @@ const resources: ResourceItem[] = [
 
 export function Resources() {
   return (
-    <section id="resources" className="py-20 bg-neutral-50/70 border-t border-neutral-200/60">
+    <section id="resources" className="pt-12 pb-20 bg-neutral-50/70 border-t border-neutral-200/60">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="mx-auto max-w-xl text-center mb-12">
+        <div className="mx-auto max-w-xl text-center mb-10">
           <h2 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
             CRRDC Resources
           </h2>
@@ -133,10 +133,10 @@ export function Resources() {
                   <span className="text-[11px] font-medium text-neutral-500">
                     {item.category}
                   </span>
-                  <h3 className="mt-0.5 text-base font-semibold text-neutral-900 group-hover:text-[#008736] transition-colors">
+                  <h3 className="mt-1 text-lg font-bold tracking-tight text-neutral-900 group-hover:text-[#008736] transition-colors">
                     {item.name}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-neutral-600">
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">
                     {item.description}
                   </p>
                 </div>
