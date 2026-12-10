@@ -27,11 +27,11 @@ export default function Home() {
         {/* Section 3b: External Projects */}
         <ExternalProjects />
 
-        {/* Section 4: Research & Achievements — Metrics */}
-        <Research />
-
-        {/* Section 5: Resources & Digital Tools */}
+        {/* Section 4: Resources & Digital Tools */}
         <Resources />
+
+        {/* Section 5: Research & Achievements — Metrics */}
+        <Research />
       </main>
 
       {/* Section 7: Contact & Footer */}
