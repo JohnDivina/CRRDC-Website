@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Navbar,
   NavBody,
@@ -15,6 +15,24 @@ import {
 
 export function AppNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeLink, setActiveLink] = useState("");
+
+  useEffect(() => {
+    const updateActiveLink = () =>
+      setActiveLink(
+        window.location.pathname === "/archive"
+          ? "/archive"
+          : window.location.hash,
+      );
+
+    updateActiveLink();
+    window.addEventListener("hashchange", updateActiveLink);
+    window.addEventListener("popstate", updateActiveLink);
+    return () => {
+      window.removeEventListener("hashchange", updateActiveLink);
+      window.removeEventListener("popstate", updateActiveLink);
+    };
+  }, []);
 
   const navItems = [
     { name: "About", link: "#about" },
@@ -23,7 +41,7 @@ export function AppNavbar() {
     { name: "Research", link: "#research" },
     { name: "Resources", link: "#resources" },
     { name: "Articles", link: "#articles" },
-    { name: "Archive", link: "#archive" },
+    { name: "Archive", link: "/archive" },
   ];
 
   return (
@@ -32,7 +50,7 @@ export function AppNavbar() {
         {/* Desktop Navigation */}
         <NavBody>
           <NavbarLogo />
-          <NavItems items={navItems} />
+          <NavItems items={navItems} activeLink={activeLink} />
           <div className="flex items-center gap-2.5">
             <NavbarButton href="/shop" variant="secondary">
               Shop Now
@@ -62,7 +80,11 @@ export function AppNavbar() {
                 key={`mobile-link-${idx}`}
                 href={item.link}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full py-1 text-sm font-medium text-neutral-700 hover:text-neutral-950 transition-colors"
+                className={`w-full py-1 text-sm font-medium transition-colors ${
+                  activeLink === item.link
+                    ? "text-neutral-950 underline underline-offset-4"
+                    : "text-neutral-700 hover:text-neutral-950"
+                }`}
               >
                 {item.name}
               </a>

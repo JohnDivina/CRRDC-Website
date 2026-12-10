@@ -34,7 +34,7 @@ export default function Home() {
         <Resources />
       </main>
 
-      {/* Section 6: Contact & Footer */}
+      {/* Section 7: Contact & Footer */}
       <Footer />
     </div>
   );

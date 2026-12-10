@@ -37,6 +37,7 @@ interface NavItemsProps {
     name: string;
     link: string;
   }[];
+  activeLink?: string;
   className?: string;
   onItemClick?: () => void;
 }
@@ -129,7 +130,12 @@ export const NavBody = ({
   );
 };
 
-export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
+export const NavItems = ({
+  items,
+  activeLink,
+  className,
+  onItemClick,
+}: NavItemsProps) => {
   const [hovered, setHovered] = useState<number | null>(null);
 
   return (
@@ -144,7 +150,12 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
         <a
           onMouseEnter={() => setHovered(idx)}
           onClick={onItemClick}
-          className="relative whitespace-nowrap px-3 py-1.5 text-neutral-600 transition-colors hover:text-neutral-900"
+          aria-current={activeLink === item.link ? "page" : undefined}
+          className={cn(
+            "relative whitespace-nowrap px-3 py-1.5 text-neutral-600 transition-colors hover:text-neutral-900",
+            activeLink === item.link &&
+              "after:absolute after:inset-x-3 after:-bottom-0.5 after:h-px after:bg-neutral-900",
+          )}
           key={`link-${idx}`}
           href={item.link}
         >
