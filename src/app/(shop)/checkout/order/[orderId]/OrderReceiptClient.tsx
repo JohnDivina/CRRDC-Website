@@ -1,18 +1,45 @@
 "use client";
 
-// app/(public)/checkout/order/[orderId]/OrderReceiptClient.tsx — Customer Live Order Status Tracker & Receipt
-import { useEffect, useState, useCallback, Component } from "react";
+import { useEffect, useRef, useState, useCallback, Component } from "react";
 import Link from "next/link";
-import { formatPHP, breakdownRiceQty, type Order, type OrderItem } from "@/types";
-import { CheckCircle2, Clock, ArrowLeft, RefreshCw, Download, Building2, PackageCheck, Receipt, AlertCircle } from "lucide-react";
+import {
+  formatPHP,
+  breakdownRiceQty,
+  type Order,
+  type OrderItem,
+  type Product,
+} from "@/types";
+import {
+  loadOrderRecord,
+  saveOrderRecord,
+  isOrderActive,
+} from "@/lib/active-order";
+import {
+  Check,
+  ArrowLeft,
+  RefreshCw,
+  Download,
+  AlertCircle,
+  Pencil,
+  Plus,
+  Minus,
+  Trash2,
+  MapPin,
+  ExternalLink,
+  X,
+} from "lucide-react";
 
 interface OrderReceiptClientProps {
   order: Order;
   items: OrderItem[];
+  fromServer?: boolean;
+  catalogProducts?: Product[];
 }
 
-// Global React Error Boundary to prevent "This page could not be loaded" crash screen
-class ReceiptErrorBoundary extends Component<{ children: React.ReactNode }, { hasError: boolean }> {
+class ReceiptErrorBoundary extends Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
   constructor(props: { children: React.ReactNode }) {
     super(props);
     this.state = { hasError: false };
@@ -22,25 +49,23 @@ class ReceiptErrorBoundary extends Component<{ children: React.ReactNode }, { ha
     return { hasError: true };
   }
 
-  componentDidCatch(error: any, errorInfo: any) {
-    console.error("Receipt Page Error Boundary caught error:", error, errorInfo);
-  }
-
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: "40px 20px", textAlign: "center", maxWidth: "600px", margin: "40px auto", backgroundColor: "#fff", borderRadius: "16px", border: "1px solid #e5e7eb" }}>
-          <AlertCircle size={40} color="#dc2626" style={{ margin: "0 auto 16px" }} />
-          <h2 style={{ fontSize: "1.25rem", fontWeight: "700", color: "#111827", marginBottom: "8px" }}>Order Tracker Temporarily Unavailable</h2>
-          <p style={{ fontSize: "0.875rem", color: "#4b5563", marginBottom: "24px" }}>
-            Your order has been recorded successfully. Please proceed to the CRRDC Cashier to complete your payment.
+        <div className="mx-auto my-12 max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
+          <AlertCircle size={36} className="mx-auto mb-3 text-red-600" />
+          <h2 className="text-lg font-semibold text-neutral-900">
+            Order Slip Temporarily Unavailable
+          </h2>
+          <p className="mt-2 text-sm text-neutral-600">
+            Your order is saved. Tap below to reload your Order Slip.
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            style={{ padding: "10px 20px", backgroundColor: "#1e6031", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "600", cursor: "pointer" }}
+            className="mt-5 cursor-pointer rounded-xl bg-[#009639] px-5 py-2.5 text-sm font-semibold text-white"
           >
-            Reload Order Page
+            Reload Order Slip
           </button>
         </div>
       );
@@ -49,41 +74,115 @@ class ReceiptErrorBoundary extends Component<{ children: React.ReactNode }, { ha
   }
 }
 
-function OrderReceiptClientInternal({ order: initialOrder, items: initialItems }: OrderReceiptClientProps) {
+interface DraftItem {
+  productId: string;
+  name: string;
+  category: string;
+  unitType: OrderItem["unit_type"];
+  unitPrice: number;
+  quantity: number;
+  maxStock: number;
+}
+
+function OrderReceiptClientInternal({
+  order: initialOrder,
+  items: initialItems,
+  fromServer = false,
+  catalogProducts = [],
+}: OrderReceiptClientProps) {
   const [order, setOrder] = useState<Order>(initialOrder);
   const [itemList, setItemList] = useState<OrderItem[]>(initialItems || []);
+  const [guestId, setGuestId] = useState<string>(initialOrder.guest_id || "guest");
   const [refreshing, setRefreshing] = useState(false);
+
+  // Edit mode state
+  const [isEditing, setIsEditing] = useState(false);
+  const [draftItems, setDraftItems] = useState<DraftItem[]>([]);
+  const [showAddPicker, setShowAddPicker] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editSavedFlash, setEditSavedFlash] = useState(false);
+  const [showCompletePopup, setShowCompletePopup] = useState(false);
+  const prevStatusRef = useRef<string | undefined>(initialOrder?.status);
+
+  // Trigger "Transaction Complete" pop-up automatically when live status transitions to completed
+  useEffect(() => {
+    if (prevStatusRef.current !== "completed" && order?.status === "completed") {
+      setShowCompletePopup(true);
+    }
+    prevStatusRef.current = order?.status;
+  }, [order?.status]);
+
+  // Hydrate from localStorage on mount so refresh / mobile reopen NEVER loses customer name, items, or guestId
+  useEffect(() => {
+    const cached = loadOrderRecord(initialOrder.id);
+    if (cached) {
+      if (cached.guestId) setGuestId(cached.guestId);
+      if (!fromServer) {
+        setOrder(cached.order);
+        setItemList(cached.items);
+      } else {
+        // Merge authoritative server order with cached guestId & keep localStorage fresh
+        saveOrderRecord({
+          order: initialOrder,
+          items: initialItems.length > 0 ? initialItems : cached.items,
+          guestId: cached.guestId || initialOrder.guest_id || "guest",
+          updatedAt: new Date().toISOString(),
+        });
+      }
+    } else if (initialOrder?.id) {
+      saveOrderRecord({
+        order: initialOrder,
+        items: initialItems,
+        guestId: initialOrder.guest_id || "guest",
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  }, [initialOrder, initialItems, fromServer]);
 
   const handleRefreshStatus = useCallback(async () => {
     if (!order?.id) return;
     setRefreshing(true);
     try {
-      const res = await fetch(`/api/orders/${order.id}`);
+      const res = await fetch(`/api/orders/${order.id}`, { cache: "no-store" });
       if (res.ok) {
-        const data = await res.json();
-        if (data.ok && data.data && data.data.id) {
-          const { items: fetchedItems, ...fetchedOrder } = data.data;
-          setOrder((prev) => ({ ...prev, ...fetchedOrder }));
+        const result = await res.json();
+        if (result.ok && result.data && result.data.id) {
+          const { items: fetchedItems, ...fetchedOrder } = result.data;
+          setOrder((prev) => {
+            const merged = { ...prev, ...fetchedOrder };
+            const nextItems =
+              Array.isArray(fetchedItems) && fetchedItems.length > 0
+                ? fetchedItems
+                : itemList;
+            saveOrderRecord({
+              order: merged,
+              items: nextItems,
+              guestId,
+              updatedAt: new Date().toISOString(),
+            });
+            return merged;
+          });
           if (Array.isArray(fetchedItems) && fetchedItems.length > 0) {
             setItemList(fetchedItems);
           }
         }
       }
     } catch {
-      // Ignore network glitches during polling
+      // Ignore temporary offline / mobile signal drops
     } finally {
       setRefreshing(false);
     }
-  }, [order?.id]);
+  }, [order?.id, guestId, itemList]);
 
-  // Poll status every 5 seconds for live progress tracking
+  // Auto-poll every 8 seconds while the order is active (and not currently editing)
   useEffect(() => {
-    if (!order?.id) return;
+    if (!order?.id || !isOrderActive(order.status) || isEditing) return;
     const interval = setInterval(() => {
       handleRefreshStatus();
-    }, 5000);
+    }, 8000);
     return () => clearInterval(interval);
-  }, [order?.id, handleRefreshStatus]);
+  }, [order?.id, order?.status, isEditing, handleRefreshStatus]);
 
   const handleDownloadPDF = async () => {
     try {
@@ -94,245 +193,609 @@ function OrderReceiptClientInternal({ order: initialOrder, items: initialItems }
     }
   };
 
-  const isPaymentConfirmed = order?.status === "payment_confirmed" || order?.status === "completed";
-  const isCompleted = order?.status === "completed";
-  const currentOrderType = String(order?.order_type || "regular").toLowerCase();
+  // Start editing items on this existing Order Slip
+  const beginEditing = () => {
+    setEditError(null);
+    setShowAddPicker(false);
+    const productLookup = new Map(catalogProducts.map((p) => [p.id, p]));
+    const initialDraft: DraftItem[] = itemList.map((item) => {
+      const catProd = productLookup.get(item.product_id);
+      return {
+        productId: item.product_id,
+        name: item.product?.name || catProd?.name || "Agricultural Item",
+        category: item.product?.category || catProd?.category || "other",
+        unitType: item.unit_type,
+        unitPrice: Number(item.unit_price_php || catProd?.price_php || 0),
+        quantity: Number(item.quantity || 1),
+        maxStock: catProd?.stock_qty ?? Math.max(99, Number(item.quantity || 1)),
+      };
+    });
+    setDraftItems(initialDraft);
+    setIsEditing(true);
+  };
 
+  const adjustDraftQty = (productId: string, delta: number) => {
+    setDraftItems((prev) =>
+      prev.map((item) => {
+        if (item.productId !== productId) return item;
+        const nextQty = Math.max(1, Math.min(item.maxStock, item.quantity + delta));
+        return { ...item, quantity: nextQty };
+      })
+    );
+  };
+
+  const removeDraftItem = (productId: string) => {
+    setDraftItems((prev) => {
+      if (prev.length <= 1) {
+        setEditError("Keep at least 1 product on your Order Slip.");
+        return prev;
+      }
+      setEditError(null);
+      return prev.filter((item) => item.productId !== productId);
+    });
+  };
+
+  const addCatalogProductToDraft = (prod: Product) => {
+    setEditError(null);
+    setDraftItems((prev) => {
+      const existing = prev.find((i) => i.productId === prod.id);
+      if (existing) {
+        return prev.map((i) =>
+          i.productId === prod.id
+            ? { ...i, quantity: Math.min(i.maxStock, i.quantity + 1) }
+            : i
+        );
+      }
+      return [
+        ...prev,
+        {
+          productId: prod.id,
+          name: prod.name,
+          category: prod.category,
+          unitType: prod.unit_type,
+          unitPrice: prod.price_php,
+          quantity: 1,
+          maxStock: prod.stock_qty,
+        },
+      ];
+    });
+    setShowAddPicker(false);
+  };
+
+  const handleSaveEdits = async () => {
+    if (draftItems.length === 0) {
+      setEditError("Keep at least 1 product on your Order Slip.");
+      return;
+    }
+
+    setSavingEdit(true);
+    setEditError(null);
+
+    try {
+      const res = await fetch(`/api/orders/${order.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          guestId,
+          items: draftItems.map((d) => ({
+            productId: d.productId,
+            quantity: d.quantity,
+          })),
+        }),
+      });
+
+      const result = await res.json();
+      if (!res.ok || !result.ok) {
+        throw new Error(result.error || "Could not save changes.");
+      }
+
+      const updatedTotal = Number(result.data.total_price_php);
+      const updatedItems: OrderItem[] = result.data.items;
+      const updatedOrder: Order = {
+        ...order,
+        total_price_php: updatedTotal,
+        amount_paid_php:
+          order.order_type === "complimentary" ? 0 : updatedTotal,
+        qr_payload: result.data.qr_payload || order.qr_payload,
+      };
+
+      setOrder(updatedOrder);
+      setItemList(updatedItems);
+      saveOrderRecord({
+        order: updatedOrder,
+        items: updatedItems,
+        guestId,
+        updatedAt: new Date().toISOString(),
+      });
+
+      setIsEditing(false);
+      setShowAddPicker(false);
+      setEditSavedFlash(true);
+      setTimeout(() => setEditSavedFlash(false), 2500);
+    } catch (err: any) {
+      setEditError(err.message || "Failed to update Order Slip.");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const isCompleted = order?.status === "completed";
+  const isEditable = order?.status === "pending";
+  const shortSlipCode = `#${(order?.id || "").slice(0, 8).toUpperCase()}`;
+
+  const draftTotal = draftItems.reduce(
+    (sum, i) => sum + i.unitPrice * i.quantity,
+    0
+  );
+  const displayedTotal = isEditing
+    ? draftTotal
+    : Number(order?.total_price_php || 0);
+
+  const addableProducts = catalogProducts.filter(
+    (p) =>
+      p.stock_qty > 0 && !draftItems.some((draft) => draft.productId === p.id)
+  );
+
+  // Real-world 2-stage workflow:
+  // 1. Customer pays at CLSU Cashier (independent office) & receives Official Receipt (OR)
+  // 2. Customer brings OR to CRRDC Seed Laboratory, where staff verify OR, release items, & complete the order
+  const heroTitle = isCompleted
+    ? "Transaction Complete"
+    : `Pay ${formatPHP(displayedTotal).replace(".00", "")} at CLSU Cashier, then claim at Seed Lab`;
+
+  const seedLabMapsUrl =
+    "https://www.google.com/maps/search/?api=1&query=15.728146,120.926988";
+
+  const steps = [
+    { label: "Order Slip Ready", done: true, active: false },
+    { label: "Verify OR & Claim at Seed Lab", done: isCompleted, active: !isCompleted },
+  ];
 
   return (
-    <div className="tracker-page">
-      <div className="tracker-container">
-        <Link href="/catalog" className="back-link">
-          <ArrowLeft size={16} aria-hidden="true" />
-          <span>Return to Catalog</span>
+    <div className="min-h-screen bg-[#f4f3ef] text-neutral-900">
+      <div className="mx-auto max-w-xl px-4 sm:px-6 pt-6 pb-20">
+        {/* Quiet Back Link */}
+        <Link
+          href="/shop"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900"
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>Back to Shop</span>
         </Link>
 
-        {/* CASHIER & LABORATORY INSTRUCTIONS */}
-        <div className="flow-notice">
-          <div className="notice-header">
-            <Receipt size={18} className="notice-icon" aria-hidden="true" />
-            <h3 className="notice-title">Order Slip for CLSU Cashier &amp; CRRDC Laboratory</h3>
+        {/* 1. One Clear Plain-Language Next Step */}
+        <div className="mt-5 rounded-2xl bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.045)]">
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">
+              {heroTitle}
+            </h1>
+
+            <span className="mt-1 shrink-0 font-mono text-xs font-semibold text-neutral-500">
+              {shortSlipCode}
+            </span>
           </div>
-          <p className="notice-body">
-            <strong>Stop 1:</strong> Show this Order Slip at the <strong>CLSU Cashier&apos;s Office</strong> to pay and receive your Official Receipt (OR).{" "}
-            <strong>Stop 2:</strong> Present your <strong>Official Receipt (OR)</strong> at the <strong>CRRDC Laboratory</strong> to claim your items.
-          </p>
+
+          {isCompleted ? (
+            <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">
+              Verified by CRRDC Seed Laboratory staff. Your items and receipt
+              have been released — thank you!
+            </p>
+          ) : (
+            <ol className="mt-3 space-y-1.5 text-sm leading-relaxed text-neutral-600">
+              <li>
+                <span className="font-semibold text-neutral-900">1.</span> Go to
+                the{" "}
+                <span className="font-medium text-neutral-900">
+                  CLSU Cashier&apos;s Office
+                </span>
+                , tell the cashier the CRRDC items and quantities listed below,
+                pay in cash, and get your Official Receipt (OR).
+              </li>
+              <li>
+                <span className="font-semibold text-neutral-900">2.</span>{" "}
+                Present your Official Receipt (OR) and this Order Slip at the{" "}
+                <span className="font-medium text-neutral-900">
+                  CRRDC Seed Laboratory
+                </span>{" "}
+                — staff will verify it, hand over your items, and confirm your
+                order as complete.
+              </li>
+            </ol>
+          )}
+
+          <div className="mt-3.5">
+            <a
+              href={seedLabMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-200"
+            >
+              <MapPin size={13} className="text-[#009639]" aria-hidden="true" />
+              <span>View in maps</span>
+              <ExternalLink size={11} className="text-neutral-500" aria-hidden="true" />
+            </a>
+          </div>
+
+          {/* Compact 2-Step Visual Progress Bar */}
+          <div className="mt-6 grid grid-cols-2 gap-3 border-t border-neutral-100 pt-5">
+            {steps.map((step, idx) => (
+              <div key={step.label} className="flex flex-col items-center text-center">
+                <div
+                  className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
+                    step.done
+                      ? "bg-[#009639] text-white"
+                      : step.active
+                      ? "bg-neutral-900 text-white"
+                      : "bg-neutral-100 text-neutral-400"
+                  }`}
+                >
+                  {step.done ? <Check size={14} /> : idx + 1}
+                </div>
+                <span
+                  className={`mt-1.5 text-[11px] font-medium ${
+                    step.done || step.active
+                      ? "text-neutral-900"
+                      : "text-neutral-400"
+                  }`}
+                >
+                  {step.label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* LIVE 3-STAGE STATUS PROGRESS TRACKER */}
-        <div className="status-tracker-card">
-          <h2 className="tracker-card-title">Order &amp; Claim Progress</h2>
-
-          <div className="progress-steps">
-            {/* Step 1: Order Slip Ready */}
-            <div className="step-node step--done">
-              <div className="step-badge">
-                <CheckCircle2 size={18} />
-              </div>
-              <div className="step-content">
-                <h4 className="step-title">Step 1: Order Slip Generated</h4>
-                <p className="step-desc">
-                  Your order details and stock availability have been recorded. Download or screenshot this slip for the Cashier.
-                </p>
-              </div>
-            </div>
-
-            <div className="step-connector connector--active" />
-
-            {/* Step 2: CLSU Cashier Payment */}
-            <div className={`step-node ${isPaymentConfirmed ? "step--done" : "step--active"}`}>
-              <div className="step-badge">
-                {isPaymentConfirmed ? <CheckCircle2 size={18} /> : <Receipt size={18} />}
-              </div>
-              <div className="step-content">
-                <h4 className="step-title">Step 2: Pay at CLSU Cashier&apos;s Office</h4>
-                <p className="step-desc">
-                  {isPaymentConfirmed
-                    ? `Official Receipt logged${order?.billing_number ? ` (Ref: ${order.billing_number})` : ""}.`
-                    : "Present this Order Slip at the CLSU Cashier's Office to pay in cash and obtain your Official Receipt (OR)."}
-                </p>
-              </div>
-            </div>
-
-            <div className={`step-connector ${isCompleted ? "connector--active" : ""}`} />
-
-            {/* Step 3: CRRDC Laboratory Release */}
-            <div className={`step-node ${isCompleted ? "step--done" : isPaymentConfirmed ? "step--active" : "step--pending"}`}>
-              <div className="step-badge">
-                {isCompleted ? <CheckCircle2 size={18} /> : <PackageCheck size={18} />}
-              </div>
-              <div className="step-content">
-                <h4 className="step-title">Step 3: Show OR &amp; Claim at CRRDC Laboratory</h4>
-                <p className="step-desc">
-                  {isCompleted
-                    ? "Items released by CRRDC Laboratory staff. Thank you for your order."
-                    : "Show your Cashier Official Receipt (OR) and Order ID at the CRRDC Laboratory to pick up your items."}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ORDER SLIP & BILLING SUMMARY */}
-        <div className="receipt-card">
-          <div className="receipt-header">
-            <div>
-              <span className="order-id-label">ORDER SLIP ID</span>
-              <h1 className="order-id-val">{order?.id || "N/A"}</h1>
+        {/* 2. Single Clean Order Slip Card */}
+        <div className="mt-4 rounded-2xl bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.045)]">
+          {/* Slip Header: Customer & Amount */}
+          <div className="flex items-start justify-between gap-4 border-b border-neutral-100 pb-5">
+            <div className="min-w-0">
+              <p className="text-xs text-neutral-500">Order Slip</p>
+              <p className="mt-0.5 text-base font-semibold text-neutral-900 truncate">
+                {order?.customer_name || "Customer"}
+              </p>
               {order?.billing_number && (
-                <span className="billing-badge">Official Receipt / Ref No: <strong>{order.billing_number}</strong></span>
+                <p className="mt-1 text-xs font-medium text-[#009639]">
+                  OR Ref: {order.billing_number}
+                </p>
+              )}
+              {order?.preferred_pickup_date && (
+                <p className="mt-0.5 text-xs text-neutral-500">
+                  Pickup: {order.preferred_pickup_date}
+                </p>
               )}
             </div>
 
-            <button
-              type="button"
-              className="download-pdf-btn"
-              onClick={handleDownloadPDF}
-            >
-              <Download size={16} aria-hidden="true" />
-              <span>{isCompleted ? "Download Receipt PDF" : "Download Order Slip PDF"}</span>
-            </button>
+            <div className="text-right shrink-0">
+              <p className="text-xs text-neutral-500">Total to Pay</p>
+              <p className="mt-0.5 font-mono text-2xl font-bold text-neutral-900">
+                {order?.order_type === "complimentary"
+                  ? "₱0"
+                  : formatPHP(displayedTotal).replace(".00", "")}
+              </p>
+            </div>
           </div>
 
+          {/* Items List + Inline Edit Mode */}
+          <div className="mt-5">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-neutral-900">
+                Your Items
+              </h2>
 
-          <div className="meta-grid">
-            <div className="meta-box">
-              <span className="meta-label">Customer Name</span>
-              <strong className="meta-val">{order?.customer_name || "Guest Customer"}</strong>
-            </div>
-            <div className="meta-box">
-              <span className="meta-label">Order Type</span>
-              <strong className="meta-val">{currentOrderType.toUpperCase()}</strong>
-            </div>
-            {order?.purpose && (
-              <div className="meta-box" style={{ gridColumn: "1 / -1" }}>
-                <span className="meta-label">Purpose of Order</span>
-                <strong className="meta-val">{order.purpose}</strong>
-              </div>
-            )}
-            {order?.customer_org && (
-              <div className="meta-box">
-                <span className="meta-label">Organization / Center:</span>
-                <strong className="meta-val">{order.customer_org}</strong>
-              </div>
-            )}
-            {order?.preferred_pickup_date && (
-              <div className="meta-box">
-                <span className="meta-label">Preferred Pickup Date:</span>
-                <strong className="meta-val">{order.preferred_pickup_date}</strong>
-              </div>
-            )}
-          </div>
+              {isEditable && !isEditing && (
+                <button
+                  type="button"
+                  onClick={beginEditing}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-800 transition hover:bg-neutral-200"
+                >
+                  <Pencil size={12} aria-hidden="true" />
+                  <span>Edit items</span>
+                </button>
+              )}
 
-          <div className="items-section">
-            <h3 className="section-heading">Order Line Items</h3>
-            <div className="items-table">
-              {(itemList || []).map((item) => {
-                const isRice = item?.unit_type === "kg";
-                const breakdown = isRice ? breakdownRiceQty(item?.quantity) : null;
-                return (
-                  <div key={item?.id || Math.random()} className="item-row">
-                    <div>
-                      <strong className="item-name">{item?.product?.name || "Agricultural Item"}</strong>
-                      <span className="item-qty">
-                        {item?.quantity || 1} {item?.unit_type === "kg" ? "kg" : "unit(s)"} @ {formatPHP(item?.unit_price_php)}
-                        {isRice && breakdown && breakdown.sacks > 0
-                          ? ` (${breakdown.sacks} sack${breakdown.sacks > 1 ? "s" : ""} ${breakdown.looseKg > 0 ? `+ ${breakdown.looseKg} kg` : ""})`
-                          : ""}
-                      </span>
+              {editSavedFlash && !isEditing && (
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#009639]">
+                  <Check size={13} />
+                  Updated
+                </span>
+              )}
+            </div>
+
+            {isEditing ? (
+              <div className="space-y-3">
+                {draftItems.map((item) => {
+                  const isRiceKg = item.unitType === "kg";
+                  const step = isRiceKg ? 5 : 1;
+                  return (
+                    <div
+                      key={item.productId}
+                      className="flex items-center justify-between gap-3 rounded-xl bg-neutral-50 px-3.5 py-3"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-neutral-900">
+                          {item.name}
+                        </p>
+                        <p className="text-xs text-neutral-500">
+                          {formatPHP(item.unitPrice).replace(".00", "")} /{" "}
+                          {isRiceKg ? "kg" : item.unitType}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => adjustDraftQty(item.productId, -step)}
+                          disabled={item.quantity <= 1}
+                          aria-label={`Reduce ${item.name}`}
+                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-800 disabled:opacity-35"
+                        >
+                          <Minus size={12} />
+                        </button>
+                        <span className="min-w-[1.75rem] text-center text-sm font-semibold tabular-nums">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => adjustDraftQty(item.productId, step)}
+                          disabled={item.quantity >= item.maxStock}
+                          aria-label={`Add more ${item.name}`}
+                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-800 disabled:opacity-35"
+                        >
+                          <Plus size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeDraftItem(item.productId)}
+                          aria-label={`Remove ${item.name}`}
+                          className="ml-1 cursor-pointer p-1 text-neutral-400 hover:text-red-600"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
                     </div>
-                    <span className="item-price">{formatPHP(item?.line_total_php)}</span>
+                  );
+                })}
+
+                {/* Add another product directly onto this same Order Slip */}
+                {addableProducts.length > 0 && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowAddPicker((prev) => !prev)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#009639] hover:underline"
+                    >
+                      <Plus size={14} />
+                      <span>
+                        {showAddPicker
+                          ? "Hide product list"
+                          : "Add another product"}
+                      </span>
+                    </button>
+
+                    {showAddPicker && (
+                      <div className="mt-2.5 max-h-52 space-y-1.5 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-2">
+                        {addableProducts.map((prod) => (
+                          <button
+                            key={prod.id}
+                            type="button"
+                            onClick={() => addCatalogProductToDraft(prod)}
+                            className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-neutral-50"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-medium text-neutral-900">
+                                {prod.name}
+                              </p>
+                              <p className="text-[11px] text-neutral-500">
+                                {prod.stock_qty} available
+                              </p>
+                            </div>
+                            <span className="shrink-0 text-xs font-semibold text-neutral-900">
+                              + {formatPHP(prod.price_php).replace(".00", "")}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                );
-              })}
-            </div>
+                )}
+
+                {editError && (
+                  <p className="text-xs font-medium text-red-600">{editError}</p>
+                )}
+
+                <div className="flex items-center gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    disabled={savingEdit}
+                    onClick={handleSaveEdits}
+                    className="flex-1 cursor-pointer rounded-xl bg-[#009639] py-2.5 text-xs font-semibold text-white transition hover:bg-[#007a2e] disabled:opacity-60"
+                  >
+                    {savingEdit ? "Saving..." : "Save Changes to Slip"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingEdit}
+                    onClick={() => {
+                      setIsEditing(false);
+                      setShowAddPicker(false);
+                      setEditError(null);
+                    }}
+                    className="cursor-pointer rounded-xl bg-neutral-100 px-4 py-2.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-200"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="divide-y divide-neutral-100">
+                {itemList.length === 0 ? (
+                  <p className="py-3 text-xs text-neutral-500">
+                    Loading your order items...
+                  </p>
+                ) : (
+                  itemList.map((item) => {
+                    const isRice = item?.unit_type === "kg";
+                    const breakdown = isRice
+                      ? breakdownRiceQty(item?.quantity)
+                      : null;
+                    return (
+                      <div
+                        key={item?.id || item?.product_id}
+                        className="flex items-baseline justify-between gap-4 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-neutral-900">
+                            {item?.product?.name || "Agricultural Item"}
+                          </p>
+                          <p className="text-xs text-neutral-500">
+                            {item?.quantity || 1}{" "}
+                            {isRice ? "kg" : item?.unit_type || "unit"} &times;{" "}
+                            {formatPHP(item?.unit_price_php).replace(".00", "")}
+                            {isRice && breakdown && breakdown.sacks > 0
+                              ? ` (${breakdown.sacks} sack${breakdown.sacks > 1 ? "s" : ""}${breakdown.looseKg > 0 ? ` + ${breakdown.looseKg} kg` : ""})`
+                              : ""}
+                          </p>
+                        </div>
+                        <span className="shrink-0 font-mono text-sm font-semibold text-neutral-900">
+                          {formatPHP(item?.line_total_php).replace(".00", "")}
+                        </span>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="summary-section">
-            <div className="summary-row">
-              <span>Total Recorded Value:</span>
-              <strong className="summary-price">{formatPHP(Number(order?.total_price_php || 0))}</strong>
-            </div>
-            <div className="summary-row">
-              <span>Amount Paid:</span>
-              <strong className="summary-price">
-                {currentOrderType === "complimentary" ? "₱0.00 (Complimentary)" : formatPHP(Number(order?.amount_paid_php ?? order?.total_price_php ?? 0))}
-              </strong>
-            </div>
-          </div>
+          {/* Primary Download Slip CTA */}
+          {!isEditing && (
+            <div className="mt-6 border-t border-neutral-100 pt-5">
+              <button
+                type="button"
+                onClick={handleDownloadPDF}
+                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#009639] text-sm font-semibold text-white transition hover:bg-[#007a2e]"
+              >
+                <Download size={16} aria-hidden="true" />
+                <span>
+                  {isCompleted
+                    ? "Download Official Receipt (PDF)"
+                    : "Download Order Slip (PDF)"}
+                </span>
+              </button>
 
+              {isCompleted && (
+                <Link
+                  href="/shop"
+                  className="mt-2.5 flex h-11 w-full items-center justify-center rounded-xl bg-neutral-900 text-sm font-semibold text-white transition hover:bg-neutral-800"
+                >
+                  Back to Shop
+                </Link>
+              )}
 
-          <div className="card-footer">
-            <button type="button" onClick={handleRefreshStatus} disabled={refreshing} className="refresh-btn">
-              <RefreshCw size={14} className={refreshing ? "spin" : ""} aria-hidden="true" />
-              <span>Refresh Status Now</span>
-            </button>
-          </div>
+              <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-neutral-400">
+                <span>
+                  {isCompleted
+                    ? "Transaction completed at CRRDC Seed Laboratory."
+                    : "Saved on this device until claimed."}
+                </span>
+                {!isCompleted && (
+                  <button
+                    type="button"
+                    onClick={handleRefreshStatus}
+                    disabled={refreshing}
+                    className="inline-flex cursor-pointer items-center gap-1 font-medium text-neutral-600 hover:text-neutral-900 disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      size={12}
+                      className={refreshing ? "animate-spin" : ""}
+                      aria-hidden="true"
+                    />
+                    <span>Check status</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      <style>{`
-        .tracker-page { padding-block: var(--space-8); }
-        .tracker-container { max-width: 680px; margin-inline: auto; padding-inline: var(--gutter); display: flex; flex-direction: column; gap: var(--space-6); }
+      {/* Transaction Complete Pop-Up Modal (appears live once Seed Lab staff confirms release) */}
+      {showCompletePopup && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="transaction-complete-title"
+          className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+          onClick={() => setShowCompletePopup(false)}
+        >
+          <div
+            className="relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.22)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowCompletePopup(false)}
+              aria-label="Close popup"
+              className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-neutral-200 hover:text-neutral-900"
+            >
+              <X size={15} />
+            </button>
 
-        .back-link { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); font-weight: 600; color: var(--color-primary); text-decoration: none; }
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#009639] text-white">
+              <Check size={28} strokeWidth={2.5} aria-hidden="true" />
+            </div>
 
-        /* CASHIER & LAB FLOW NOTICE */
-        .flow-notice { background-color: #f4f6f1; border: 1px solid #e2e7dc; border-left: 3px solid #008736; border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: 6px; }
-        .notice-header { display: flex; align-items: center; gap: var(--space-2); }
-        .notice-icon { color: #008736; flex-shrink: 0; }
-        .notice-title { font-family: var(--font-display); font-size: var(--text-base); color: #18231c; margin: 0; font-weight: 700; }
-        .notice-body { font-size: var(--text-xs); color: #526356; margin: 0; line-height: 1.55; }
-        .notice-body strong { color: #18231c; }
+            <h2
+              id="transaction-complete-title"
+              className="mt-4 text-xl font-semibold tracking-tight text-neutral-900"
+            >
+              Transaction Complete
+            </h2>
 
-        /* STATUS TRACKER */
-        .status-tracker-card { background-color: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-6); }
-        .tracker-card-title { font-family: var(--font-display); font-size: var(--text-lg); color: var(--color-heading); margin: 0 0 var(--space-6); }
+            <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+              Verified by CRRDC Seed Laboratory staff. Your items and official
+              receipt have been released — thank you for your order!
+            </p>
 
-        .progress-steps { display: flex; flex-direction: column; gap: 0; position: relative; }
-        .step-node { display: flex; align-items: flex-start; gap: var(--space-4); }
-        .step-badge { width: 36px; height: 36px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; flex-shrink: 0; background-color: #f4f6f1; color: #526356; border: 1px solid #e2e7dc; }
-        .step--done .step-badge { background-color: #008736; color: #ffffff; border-color: #008736; }
-        .step--active .step-badge { background-color: #18231c; color: #ffffff; border-color: #18231c; }
+            <div className="mt-4 rounded-xl bg-neutral-100 px-4 py-2.5 text-xs font-medium text-neutral-700">
+              Slip <span className="font-mono font-semibold text-neutral-900">{shortSlipCode}</span>
+              {" · "}
+              <span className="font-mono font-semibold text-neutral-900">
+                {order?.order_type === "complimentary"
+                  ? "₱0"
+                  : formatPHP(displayedTotal).replace(".00", "")}
+              </span>
+            </div>
 
-        .step-content { display: flex; flex-direction: column; gap: 2px; }
-        .step-title { font-size: var(--text-sm); font-weight: 700; color: var(--color-heading); margin: 0; }
-        .step-desc { font-size: var(--text-xs); color: var(--color-ink-2); margin: 0; }
+            <div className="mt-5 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={handleDownloadPDF}
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#009639] text-sm font-semibold text-white transition hover:bg-[#007a2e]"
+              >
+                <Download size={15} aria-hidden="true" />
+                <span>Download Official Receipt (PDF)</span>
+              </button>
 
-        .step-connector { width: 2px; height: 28px; background-color: var(--color-border); margin-left: 17px; margin-block: 4px; }
-        .connector--active { background-color: var(--color-primary); }
+              <Link
+                href="/shop"
+                className="flex h-11 w-full items-center justify-center rounded-xl bg-neutral-900 text-sm font-semibold text-white transition hover:bg-neutral-800"
+              >
+                Back to Shop
+              </Link>
 
-        /* RECEIPT CARD */
-        .receipt-card { background-color: var(--color-paper); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-6); }
-        .receipt-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-4); }
-        .order-id-label { font-size: 0.65rem; color: var(--color-ink-3); font-weight: 700; letter-spacing: 0.05em; }
-        .order-id-val { font-family: var(--font-mono); font-size: var(--text-lg); color: var(--color-heading); margin: 0 0 var(--space-1); }
-        .billing-badge { font-size: var(--text-xs); color: var(--color-primary); font-weight: 600; display: block; }
-
-        .download-pdf-btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5); background-color: var(--color-primary); color: var(--color-primary-fg); border: none; border-radius: var(--radius-md); font-weight: 600; font-size: var(--text-xs); cursor: pointer; }
-
-        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); background-color: var(--color-paper-2); padding: var(--space-4); border-radius: var(--radius-lg); }
-        .meta-box { display: flex; flex-direction: column; gap: 2px; }
-        .meta-label { font-size: 0.7rem; color: var(--color-ink-3); text-transform: uppercase; }
-        .meta-val { font-size: var(--text-xs); color: var(--color-heading); }
-
-        .items-section { display: flex; flex-direction: column; gap: var(--space-3); }
-        .section-heading { font-family: var(--font-display); font-size: var(--text-sm); color: var(--color-heading); margin: 0; }
-        .items-table { display: flex; flex-direction: column; gap: var(--space-2); }
-        .item-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-2); border-bottom: 1px dashed var(--color-border); }
-        .item-name { font-size: var(--text-xs); color: var(--color-heading); display: block; }
-        .item-qty { font-size: 0.7rem; color: var(--color-ink-3); }
-        .item-price { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; color: var(--color-heading); }
-
-        .summary-section { background-color: var(--color-paper-2); padding: var(--space-4); border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: var(--space-2); }
-        .summary-row { display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--color-ink-2); }
-        .summary-price { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-primary); }
-
-        .card-footer { display: flex; justify-content: flex-end; }
-        .refresh-btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border); background: var(--color-paper); border-radius: var(--radius-md); font-size: var(--text-xs); font-weight: 600; cursor: pointer; color: var(--color-ink-2); }
-        .spin { animation: spin 1s linear infinite; }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-      `}</style>
+              <button
+                type="button"
+                onClick={() => setShowCompletePopup(false)}
+                className="cursor-pointer py-1.5 text-xs font-medium text-neutral-500 transition hover:text-neutral-900"
+              >
+                View Order Details
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -344,4 +807,3 @@ export default function OrderReceiptClient(props: OrderReceiptClientProps) {
     </ReceiptErrorBoundary>
   );
 }
-

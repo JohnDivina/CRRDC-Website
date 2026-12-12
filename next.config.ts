@@ -25,6 +25,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: ["192.168.8.101", "192.168.*.*", "*.local", "localhost"],
   async headers() {
     return [
       {

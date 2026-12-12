@@ -85,7 +85,7 @@ export function Research() {
             >
               <span className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
                 <AnimatedNumber value={stat.value} />
-                {stat.suffix && <span className="text-[#008736]">{stat.suffix}</span>}
+                {stat.suffix && <span className="text-[#009639]">{stat.suffix}</span>}
               </span>
               <span className="mt-1.5 text-[11px] font-medium text-neutral-600 leading-tight">
                 {stat.label}
@@ -96,14 +96,14 @@ export function Research() {
 
         {/* Institutional Collaborators */}
         <div className="mt-14 pt-10 border-t border-neutral-100">
-          <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-neutral-500 mb-6">
+          <h3 className="text-center text-sm font-semibold text-neutral-700 mb-6">
             Institutional Research Partners
-          </p>
+          </h3>
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
             {collaborators.map((agency) => (
               <span
                 key={agency}
-                className="rounded-full border border-neutral-200/80 bg-neutral-50/50 px-4 py-1.5 text-xs font-medium text-neutral-700 transition hover:border-[#008736]/30 hover:bg-white hover:text-[#008736]"
+                className="rounded-full bg-neutral-50 px-4 py-1.5 text-xs font-medium text-neutral-700 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[#009639] hover:shadow-sm"
               >
                 {agency}
               </span>

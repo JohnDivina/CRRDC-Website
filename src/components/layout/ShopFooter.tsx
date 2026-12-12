@@ -232,8 +232,8 @@ export default function Footer() {
           transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
         }
         .footer__directions-btn:hover {
-          background-color: #008736;
-          border-color: #008736;
+          background-color: #009639;
+          border-color: #009639;
           color: #ffffff;
         }
 

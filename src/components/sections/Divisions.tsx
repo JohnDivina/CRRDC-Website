@@ -27,7 +27,7 @@ function DivisionFlipCard({
             ? `Flip back ${division.name}`
             : `View details for ${division.name}`
         }
-        className="block w-full cursor-pointer border-0 bg-transparent p-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008736] focus-visible:ring-offset-2 rounded-[16px]"
+        className="block w-full cursor-pointer border-0 bg-transparent p-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009639] focus-visible:ring-offset-2 rounded-[16px]"
         style={{ perspective: "1200px" }}
       >
         <motion.div
@@ -77,7 +77,7 @@ function DivisionFlipCard({
               <h3 className="mt-3 text-sm font-bold leading-snug tracking-tight text-[#18231c]">
                 {division.name}
               </h3>
-              <p className="mt-1.5 text-[11px] font-semibold leading-snug text-[#008736]">
+              <p className="mt-1.5 text-[11px] font-semibold leading-snug text-[#009639]">
                 {division.subtitle}
               </p>
 

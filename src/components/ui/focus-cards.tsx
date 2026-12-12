@@ -44,18 +44,18 @@ function FocusCard({
         hovered !== null && hovered !== index && "scale-[0.995] blur-[1px]",
       )}
     >
-      <div className="absolute -right-6 -top-8 h-32 w-32 rounded-full bg-[#008736]/[0.07] transition-transform duration-300 group-hover:scale-110" />
+      <div className="absolute -right-6 -top-8 h-32 w-32 rounded-full bg-[#009639]/[0.07] transition-transform duration-300 group-hover:scale-110" />
 
       <div className="relative flex h-full flex-col">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate rounded-full border border-[#124d26]/15 bg-white/80 px-2.5 py-1 text-[10px] font-medium text-[#124d26]">
+          <span className="truncate rounded-full border border-neutral-200/80 bg-white/90 px-2.5 py-1 text-[10px] font-medium text-neutral-700">
             {card.documentType}
           </span>
           <FileText
             size={18}
             strokeWidth={1.7}
             aria-hidden="true"
-            className="shrink-0 text-[#008736]"
+            className="shrink-0 text-[#009639]"
           />
         </div>
 

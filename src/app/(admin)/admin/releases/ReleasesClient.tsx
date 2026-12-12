@@ -19,10 +19,13 @@ export default function ReleasesClient() {
   const fetchConfirmedOrders = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/orders?status=payment_confirmed");
+      const res = await fetch("/api/admin/orders");
       const result = await res.json();
       if (!res.ok || !result.ok) throw new Error(result.error || "Failed to load release queue.");
-      setOrders(result.data || []);
+      const activeOrders = (result.data || []).filter(
+        (o: Order) => o.status === "pending" || o.status === "payment_confirmed"
+      );
+      setOrders(activeOrders);
     } catch (err: any) {
       setError(err.message);
     } finally {

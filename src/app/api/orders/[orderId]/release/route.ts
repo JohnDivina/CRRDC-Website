@@ -75,10 +75,13 @@ export async function POST(request: Request, { params }: RouteProps) {
         }
       }
 
+      const nowIso = new Date().toISOString();
       await supabase.from("orders").update({
         status: "completed",
+        confirmed_by: staffId,
+        confirmed_at: nowIso,
         released_by: staffId,
-        released_at: new Date().toISOString(),
+        released_at: nowIso,
       }).eq("id", orderId);
 
       return NextResponse.json({ ok: true, status: "completed" });

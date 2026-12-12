@@ -7,19 +7,20 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/hooks/useCart";
 import { useLanguage } from "@/components/layout/LanguageContext";
 import { formatPHP, breakdownRiceQty, type OrderType } from "@/types";
-import { AlertCircle, ArrowLeft, ShieldAlert, CheckCircle2, Calendar, Building, FileText, User, ArrowRight } from "lucide-react";
+import { saveOrderRecord } from "@/lib/active-order";
+import { AlertCircle, ArrowLeft, Calendar, FileText, User, ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
 
 export default function CheckoutView() {
   const router = useRouter();
-  const { items, totalPHP, clearCart } = useCart();
+  const { items, totalPHP, updateQuantity, removeItem, clearCart } = useCart();
   const { t } = useLanguage();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Customer Form State
+  // Customer Form State — defaults to fast standard checkout ("none")
   const [customerName, setCustomerName] = useState("");
-  const [checkoutMode, setCheckoutMode] = useState<"reserve" | "ipt" | "other">("reserve");
+  const [checkoutMode, setCheckoutMode] = useState<"none" | "reserve" | "ipt" | "other">("none");
   const [iptSubType, setIptSubType] = useState<"institutional" | "project" | "complimentary">("institutional");
   const [customerOrg, setCustomerOrg] = useState("");
   const [purpose, setPurpose] = useState("");
@@ -62,7 +63,9 @@ export default function CheckoutView() {
     }
 
     const resolvedPurpose =
-      checkoutMode === "reserve"
+      checkoutMode === "none"
+        ? "Regular Purchase"
+        : checkoutMode === "reserve"
         ? "Reserve"
         : checkoutMode === "ipt"
         ? purpose.trim() ||
@@ -104,7 +107,42 @@ export default function CheckoutView() {
         throw new Error(result.error || "Failed to submit order.");
       }
 
-      const { orderId } = result.data;
+      const { orderId, guestId, totalPricePhp, qrPayload, createdAt } = result.data;
+
+      // Persist full Order Slip in localStorage so it survives refreshes, browser close, and mobile reopen
+      saveOrderRecord({
+        guestId: guestId || "guest",
+        updatedAt: createdAt || new Date().toISOString(),
+        order: {
+          id: orderId,
+          guest_id: guestId || "guest",
+          status: "pending",
+          order_type: orderType,
+          customer_name: customerName.trim(),
+          customer_org: checkoutMode === "ipt" ? customerOrg.trim() || null : null,
+          purpose: resolvedPurpose,
+          preferred_pickup_date: preferredPickupDate || null,
+          total_price_php: totalPricePhp ?? totalPHP,
+          amount_paid_php: orderType === "complimentary" ? 0 : (totalPricePhp ?? totalPHP),
+          qr_payload: qrPayload || "",
+          created_at: createdAt || new Date().toISOString(),
+        },
+        items: items.map(({ product, quantity }) => ({
+          id: `${orderId}-${product.id}`,
+          order_id: orderId,
+          product_id: product.id,
+          quantity,
+          unit_type: product.unit_type,
+          unit_price_php: product.price_php,
+          line_total_php: product.price_php * quantity,
+          product: {
+            name: product.name,
+            category: product.category,
+            image_url: product.image_url,
+          },
+        })),
+      });
+
       clearCart();
 
       // Redirect immediately to live Order Status & Receipt page
@@ -123,18 +161,18 @@ export default function CheckoutView() {
       <div className="flow-notice">
         <div className="flow-step">
           <span className="flow-num">1</span>
-          <span>Pay at <strong>CLSU Cashier</strong> using your Order Slip.</span>
+          <span>State your items &amp; quantities at the <strong>CLSU Cashier</strong> to pay and get your Official Receipt (OR).</span>
         </div>
         <div className="flow-step">
           <span className="flow-num">2</span>
-          <span>Claim at <strong>CRRDC Lab</strong> with your Official Receipt (OR).</span>
+          <span>Show your OR at the <strong>CRRDC Seed Laboratory</strong> to verify and claim your items.</span>
         </div>
       </div>
 
       <div className="checkout-grid">
         {/* Left: Customer Details & Form */}
         <div className="checkout-main">
-          <h2 className="checkout-section-title">1. Customer Information &amp; Order Purpose</h2>
+          <h2 className="checkout-section-title">1. Customer Information</h2>
 
           <div className="form-section">
             <div className="form-group">
@@ -155,33 +193,24 @@ export default function CheckoutView() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Order Purpose</label>
-              <div className="order-type-pills order-type-pills--three">
-                <button
-                  type="button"
-                  className="type-pill"
-                  data-active={checkoutMode === "reserve"}
-                  onClick={() => setCheckoutMode("reserve")}
-                >
-                  Reserve
-                </button>
-                <button
-                  type="button"
-                  className="type-pill"
-                  data-active={checkoutMode === "ipt"}
-                  onClick={() => setCheckoutMode("ipt")}
-                >
-                  Institutional / Project / Token
-                </button>
-                <button
-                  type="button"
-                  className="type-pill"
-                  data-active={checkoutMode === "other"}
-                  onClick={() => setCheckoutMode("other")}
-                >
-                  Other Purpose
-                </button>
-              </div>
+              <label htmlFor="order-purpose-select" className="form-label">
+                Order Purpose (Optional)
+              </label>
+              <select
+                id="order-purpose-select"
+                value={checkoutMode}
+                onChange={(e) =>
+                  setCheckoutMode(
+                    e.target.value as "none" | "reserve" | "ipt" | "other"
+                  )
+                }
+                className="form-input form-select"
+              >
+                <option value="none">None (Standard Purchase)</option>
+                <option value="reserve">Reserve</option>
+                <option value="ipt">Institutional / Project / Token</option>
+                <option value="other">Other Purpose</option>
+              </select>
             </div>
 
             {/* Dropdown Form: Institutional / Project / Token */}
@@ -310,19 +339,21 @@ export default function CheckoutView() {
               </div>
             )}
 
-            <div className="form-group">
-              <label className="form-label">Preferred Pickup Date (Optional)</label>
-              <div className="input-with-icon">
-                <Calendar size={18} className="input-icon" />
-                <input
-                  type="date"
-                  value={preferredPickupDate}
-                  min={new Date().toISOString().split("T")[0]}
-                  onChange={(e) => setPreferredPickupDate(e.target.value)}
-                  className="form-input"
-                />
+            {checkoutMode !== "none" && (
+              <div className="form-group">
+                <label className="form-label">Preferred Pickup Date (Optional)</label>
+                <div className="input-with-icon">
+                  <Calendar size={18} className="input-icon" />
+                  <input
+                    type="date"
+                    value={preferredPickupDate}
+                    min={new Date().toISOString().split("T")[0]}
+                    onChange={(e) => setPreferredPickupDate(e.target.value)}
+                    className="form-input"
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <h2 className="checkout-section-title" style={{ marginTop: "var(--space-8)" }}>
@@ -331,19 +362,61 @@ export default function CheckoutView() {
           <div className="checkout-items-list">
             {items.map(({ product, quantity }) => {
               const isRiceKg = product.unit_type === "kg";
+              const step = isRiceKg ? 5 : 1;
               const riceBreakdown = isRiceKg ? breakdownRiceQty(quantity) : null;
               return (
                 <div key={product.id} className="checkout-item-row">
-                  <div>
+                  <div className="checkout-item-info">
                     <h3 className="item-title">{product.name}</h3>
                     <span className="item-qty">
-                      Qty: {quantity} {isRiceKg ? "kg" : "unit(s)"}
+                      {formatPHP(product.price_php).replace(".00", "")} / {isRiceKg ? "kg" : product.unit_type}
                       {isRiceKg && riceBreakdown && riceBreakdown.sacks > 0
-                        ? ` (${riceBreakdown.sacks} sack${riceBreakdown.sacks > 1 ? "s" : ""} ${riceBreakdown.looseKg > 0 ? `+ ${riceBreakdown.looseKg} kg` : ""})`
+                        ? ` · ${riceBreakdown.sacks} sack${riceBreakdown.sacks > 1 ? "s" : ""}${riceBreakdown.looseKg > 0 ? ` + ${riceBreakdown.looseKg} kg` : ""}`
                         : ""}
                     </span>
                   </div>
-                  <span className="item-price">{formatPHP(product.price_php * quantity)}</span>
+
+                  <div className="checkout-item-controls">
+                    <div className="checkout-qty-stepper">
+                      <button
+                        type="button"
+                        className="checkout-qty-btn"
+                        onClick={() => updateQuantity(product.id, quantity - step)}
+                        aria-label={`Decrease quantity of ${product.name}`}
+                      >
+                        <Minus size={12} />
+                      </button>
+                      <span className="checkout-qty-val">
+                        {quantity}{isRiceKg ? " kg" : ""}
+                      </span>
+                      <button
+                        type="button"
+                        className="checkout-qty-btn"
+                        disabled={quantity >= product.stock_qty}
+                        onClick={() =>
+                          updateQuantity(
+                            product.id,
+                            Math.min(product.stock_qty, quantity + step)
+                          )
+                        }
+                        aria-label={`Increase quantity of ${product.name}`}
+                      >
+                        <Plus size={12} />
+                      </button>
+                    </div>
+
+                    <span className="item-price">{formatPHP(product.price_php * quantity)}</span>
+
+                    <button
+                      type="button"
+                      className="checkout-remove-btn"
+                      onClick={() => removeItem(product.id)}
+                      aria-label={`Remove ${product.name}`}
+                      title="Remove item"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -439,6 +512,7 @@ export default function CheckoutView() {
         .form-label { font-size: var(--text-xs); font-weight: 700; color: var(--color-heading); }
         .req { color: var(--color-error); }
         .form-input { padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 16px; width: 100%; background: #ffffff; color: #18231c; }
+        .form-select { cursor: pointer; }
 
         .input-with-icon { position: relative; display: flex; align-items: center; }
         .input-icon { position: absolute; left: var(--space-3); color: var(--color-ink-3); pointer-events: none; }
@@ -454,12 +528,25 @@ export default function CheckoutView() {
 
         .conditional-box { background-color: var(--color-paper-2); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
 
+        .purpose-label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+        .purpose-clear-btn { background: transparent; border: none; padding: 0; font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-3); cursor: pointer; }
+        .purpose-clear-btn:hover { color: var(--color-ink); text-decoration: underline; }
+
         .checkout-items-list { display: flex; flex-direction: column; gap: var(--space-3); background-color: var(--color-paper); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); }
-        .checkout-item-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+        .checkout-item-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); flex-wrap: wrap; }
         .checkout-item-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .checkout-item-info { min-width: 0; flex: 1; }
+        .checkout-item-controls { display: flex; align-items: center; gap: var(--space-4); shrink: 0; }
+        .checkout-qty-stepper { display: inline-flex; align-items: center; gap: 8px; }
+        .checkout-qty-btn { width: 28px; height: 28px; border-radius: 9999px; border: 1px solid var(--color-border-strong); background: #ffffff; color: var(--color-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease; }
+        .checkout-qty-btn:hover:not(:disabled) { border-color: var(--color-ink); }
+        .checkout-qty-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .checkout-qty-val { min-width: 24px; text-align: center; font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+        .checkout-remove-btn { background: transparent; border: none; color: var(--color-ink-3); padding: 4px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: color 140ms ease; }
+        .checkout-remove-btn:hover { color: var(--color-error); }
         .item-title { font-family: var(--font-display); font-size: var(--text-base); color: var(--color-primary-dark); margin: 0; }
         .item-qty { font-size: var(--text-xs); color: var(--color-ink-3); }
-        .item-price { font-family: var(--font-mono); font-weight: 700; color: var(--color-ink); }
+        .item-price { font-family: var(--font-mono); font-weight: 700; color: var(--color-ink); min-width: 78px; text-align: right; }
 
         .checkout-sidebar { background-color: var(--color-paper-2); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-6); position: sticky; top: var(--space-6); }
         .checkout-sidebar-title { font-family: var(--font-display); font-size: var(--text-xl); color: var(--color-primary-dark); margin: 0 0 var(--space-6); }
@@ -478,9 +565,9 @@ export default function CheckoutView() {
           gap: 8px;
           min-height: 48px;
           padding: 12px 20px;
-          background-color: #008736;
+          background-color: #009639;
           color: #ffffff;
-          border: 1px solid #008736;
+          border: 1px solid #009639;
           border-radius: 10px;
           font-size: var(--text-base);
           font-weight: 600;
@@ -490,8 +577,8 @@ export default function CheckoutView() {
         }
         .submit-order-btn:hover:not(:disabled),
         .submit-order-btn:focus-visible:not(:disabled) {
-          background-color: #124d26;
-          border-color: #124d26;
+          background-color: #007a2e;
+          border-color: #007a2e;
         }
         .submit-order-btn:active:not(:disabled) {
           transform: scale(0.98);

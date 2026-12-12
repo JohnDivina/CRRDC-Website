@@ -80,7 +80,7 @@ export default function AdminShellClient({
         <div className="admin-sidebar__footer">
           <div className="admin-sidebar__user-info">
             <span className="admin-sidebar__user">{adminEmail}</span>
-            <span className="admin-sidebar__role">{isMaster ? "Master Administrator" : "Staff Administrator"}</span>
+            <span className="admin-sidebar__role">{isMaster ? "Master Administrator" : "Administrator"}</span>
           </div>
 
           <form action="/api/auth/signout" method="post">

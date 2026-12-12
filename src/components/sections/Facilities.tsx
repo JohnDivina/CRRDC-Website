@@ -79,7 +79,7 @@ export function Facilities() {
   return (
     <section
       id="facilities"
-      className="relative flex min-h-dvh w-full flex-col justify-center overflow-hidden pt-16 pb-6 sm:pt-20 sm:pb-8 infrastructure-texture border-y border-neutral-200/80"
+      className="relative flex min-h-svh w-full flex-col justify-center overflow-hidden pt-16 pb-6 sm:pt-20 sm:pb-8 infrastructure-texture border-y border-neutral-200/80"
     >
       {/* Subtle blueprint grid texture overlay */}
       <div className="pointer-events-none absolute inset-0 opacity-40">
@@ -97,7 +97,7 @@ export function Facilities() {
                 stroke="rgba(0, 0, 0, 0.035)"
                 strokeWidth="0.75"
               />
-              <circle cx="18" cy="18" r="0.75" fill="rgba(0, 135, 54, 0.08)" />
+              <circle cx="18" cy="18" r="0.75" fill="rgba(0, 150, 57, 0.08)" />
             </pattern>
           </defs>
           <rect

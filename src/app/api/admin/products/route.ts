@@ -1,5 +1,6 @@
 // app/api/admin/products/route.ts — Admin Products API (Get All / Create)
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { productSchema } from "@/schemas/product.schema";
 import { getAllProductsAdmin } from "@/lib/products.api";
@@ -68,6 +69,10 @@ export async function POST(request: Request) {
       actor_designation: "Staff Administrator",
       notes: `Added new product "${data.name}" to inventory with initial stock of ${data.stock_qty} ${data.unit_type}.`,
     });
+
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath("/catalog");
 
     return NextResponse.json({ ok: true, data });
   } catch (err: any) {

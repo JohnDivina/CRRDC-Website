@@ -132,10 +132,7 @@ export const AnimatedTestimonials = ({
             }}
             className="md:min-h-[168px]"
           >
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#008736]">
-              {testimonials[active].designation}
-            </span>
-            <h3 className="mt-1 text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl">
+            <h3 className="text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl">
               {testimonials[active].name}
             </h3>
             <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
@@ -159,7 +156,7 @@ export const AnimatedTestimonials = ({
                     onClick={() => setActive(idx)}
                     className={`h-1.5 rounded-full transition-all ${
                       idx === active
-                        ? "w-5 bg-[#008736]"
+                        ? "w-5 bg-[#009639]"
                         : "w-1.5 bg-neutral-300 hover:bg-neutral-400"
                     }`}
                   />

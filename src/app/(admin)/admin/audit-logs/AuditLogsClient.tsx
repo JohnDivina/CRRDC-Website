@@ -264,7 +264,7 @@ export default function AuditLogsClient({ initialLogs, isMasterAdmin = false }: 
         .audit-title { font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-primary-dark); margin: 0 0 var(--space-1); }
         .audit-subtitle { font-size: var(--text-sm); color: var(--color-ink-2); margin: 0; }
 
-        .reset-success-banner { background-color: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
+        .reset-success-banner { background-color: #f0fdf4; border: 1px solid #86efac; color: #007a2e; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
 
         .audit-controls { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
         .search-box { position: relative; flex: 1; max-width: 420px; }
@@ -284,7 +284,7 @@ export default function AuditLogsClient({ initialLogs, isMasterAdmin = false }: 
         .action-tag { font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); text-transform: uppercase; letter-spacing: 0.05em; background-color: var(--color-paper-3); color: var(--color-ink-2); display: inline-block; }
         .action-tag--cashier { background-color: #dbeafe; color: #1e40af; }
         .action-tag--seedlab { background-color: #fef3c7; color: #92400e; }
-        .action-tag--addition { background-color: #dcfce7; color: #166534; }
+        .action-tag--addition { background-color: #dcfce7; color: #007a2e; }
         .action-tag--edit { background-color: #f3e8ff; color: #6b21a8; }
         .action-tag--reset { background-color: #fee2e2; color: #991b1b; }
 

@@ -12,9 +12,6 @@ export default function CheckoutPage() {
     <div className="page-container">
       <header className="page-header">
         <h1 className="page-title">Checkout</h1>
-        <p className="page-subtitle">
-          No online payment needed. Fill in your details to get your Order Slip.
-        </p>
       </header>
 
       <CheckoutView />

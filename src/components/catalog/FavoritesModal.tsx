@@ -286,7 +286,7 @@ export default function FavoritesModal({
         .continue-btn {
           padding: 10px 22px;
           border-radius: 10px;
-          background-color: #008736;
+          background-color: #009639;
           color: #ffffff;
           font-weight: 700;
           font-size: 0.84rem;
@@ -381,7 +381,7 @@ export default function FavoritesModal({
           padding: 6px 12px;
           border-radius: 8px;
           border: none;
-          background-color: #008736;
+          background-color: #009639;
           color: #ffffff;
           font-size: 0.75rem;
           font-weight: 700;
@@ -389,7 +389,7 @@ export default function FavoritesModal({
           transition: background-color 140ms ease;
         }
         .add-to-cart-quick-btn:hover {
-          background-color: #124d26;
+          background-color: #007a2e;
         }
         .out-of-stock-tag {
           font-size: 0.72rem;
@@ -431,14 +431,14 @@ export default function FavoritesModal({
           padding: 11px;
           border-radius: 10px;
           border: none;
-          background-color: #008736;
+          background-color: #009639;
           color: #ffffff;
           font-size: 0.82rem;
           font-weight: 800;
           cursor: pointer;
         }
         .view-cart-link-btn:hover {
-          background-color: #124d26;
+          background-color: #007a2e;
         }
         .header-actions-group {
           display: flex;

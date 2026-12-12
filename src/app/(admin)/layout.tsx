@@ -55,6 +55,7 @@ export default async function AdminLayout({
   }
 
   const isMaster =
+    (!isRealSupabase && process.env.NODE_ENV !== "production") ||
     adminEmail.toLowerCase().includes("johnrey_divina") ||
     adminEmail.toLowerCase().includes("johnreydivina") ||
     adminEmail.toLowerCase() === "johnrey_divina@clsu.edu.ph";

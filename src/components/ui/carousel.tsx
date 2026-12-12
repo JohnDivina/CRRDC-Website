@@ -117,10 +117,7 @@ const Slide = ({
             isCurrent ? "opacity-100 visible" : "opacity-0 invisible"
           }`}
         >
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-[#47c76a]">
-            Division 0{divisionNum}
-          </span>
-          <h3 className="mt-1 text-base font-semibold leading-snug sm:text-lg md:text-xl text-white">
+          <h3 className="text-base font-semibold leading-snug sm:text-lg md:text-xl text-white">
             {title}
           </h3>
           <div className="mt-4 flex justify-center">
@@ -287,7 +284,7 @@ export default function Carousel({
                   aria-label={`Go to Division 0${idx + 1}`}
                   className={`h-2 rounded-full transition-all duration-300 ${
                     isActive
-                      ? "w-6 bg-[#008736]"
+                      ? "w-6 bg-[#009639]"
                       : "w-2 bg-neutral-300 hover:bg-neutral-400"
                   }`}
                 />
@@ -305,7 +302,7 @@ export default function Carousel({
         {/* Live Active Status Indicator */}
         <span className="text-[11px] font-medium text-neutral-400">
           Division 0{activeDivision + 1} of 0{N}
-          {isHovered && <span className="ml-1 text-[#008736]">(Paused)</span>}
+          {isHovered && <span className="ml-1 text-[#009639]">(Paused)</span>}
         </span>
       </div>
     </div>

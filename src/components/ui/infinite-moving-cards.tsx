@@ -340,10 +340,7 @@ export const InfiniteMovingCards = ({
 
               {/* Division Content */}
               <div className="relative z-10 pointer-events-none">
-                <span className="inline-block rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-neutral-100 backdrop-blur-xs border border-white/15">
-                  Division 0{divisionNumber}
-                </span>
-                <h3 className="mt-2 text-base font-bold leading-snug text-white sm:text-lg md:text-xl">
+                <h3 className="text-base font-bold leading-snug text-white sm:text-lg md:text-xl">
                   {item.title}
                 </h3>
                 {item.description && (

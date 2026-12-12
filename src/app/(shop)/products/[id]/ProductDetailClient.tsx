@@ -1,9 +1,8 @@
 "use client";
 
-// app/(public)/products/[id]/ProductDetailClient.tsx — Interactive product detail component
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ShoppingCart, Info, PackageCheck } from "lucide-react";
+import { ArrowLeft, Check, Minus, Plus } from "lucide-react";
 import type { Product } from "@/types";
 import { formatPHP, breakdownRiceQty } from "@/types";
 import { useCart } from "@/hooks/useCart";
@@ -22,421 +21,204 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
   const isOutOfStock = product.stock_qty <= 0;
   const isRiceKg = product.unit_type === "kg";
   const isRiceSack = product.unit_type === "sack";
-
-  // For rice sold per kg, quantity is total kg
   const riceBreakdown = isRiceKg ? breakdownRiceQty(quantity) : null;
+
+  const unitSingular = isRiceKg
+    ? "kg"
+    : isRiceSack
+    ? "sack"
+    : product.unit_type === "packet"
+    ? "pack"
+    : "unit";
+
+  const stepAmount = isRiceKg ? 5 : 1;
 
   const handleAddToCart = () => {
     if (isOutOfStock || quantity <= 0) return;
     addItem(product, quantity);
     setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+    setTimeout(() => setAdded(false), 1800);
   };
 
   return (
-    <div className="product-detail">
-      <div className="product-detail__container">
-        {/* Breadcrumb & Navigation */}
-        <nav className="product-detail__breadcrumbs" aria-label="Breadcrumb">
-          <Link href="/" className="breadcrumb-link">{t("home")}</Link>
-          <span className="breadcrumb-sep">/</span>
-          <Link href="/catalog" className="breadcrumb-link">{t("catalog")}</Link>
-          <span className="breadcrumb-sep">/</span>
-          <span className="breadcrumb-current">{product.name}</span>
+    <div className="min-h-screen bg-[#f4f3ef] text-neutral-900">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-12 pt-8 pb-24">
+        {/* Minimal Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-10 flex items-center gap-2 text-xs text-neutral-500"
+        >
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-neutral-900"
+          >
+            <ArrowLeft size={13} aria-hidden="true" />
+            <span>Shop</span>
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="truncate text-neutral-800">{product.name}</span>
         </nav>
 
-        <div className="product-detail__grid">
-          {/* Product Media / Placeholder */}
-          <div className="product-detail__media">
-            <div className="product-detail__image-placeholder">
-              <PackageCheck size={64} className="product-detail__icon" aria-hidden="true" />
-              <span className="product-detail__category-tag">
-                {product.category.toUpperCase()}
-              </span>
+        {/* Minimal Editorial Split (KLUR-inspired) */}
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Left: Clean Product Photograph */}
+          <div className="lg:col-span-7 lg:sticky lg:top-24">
+            <div className="relative aspect-[4/4] sm:aspect-[5/4] w-full overflow-hidden rounded-2xl bg-[#ebe9e3]">
+              <img
+                src={product.image_url || "/images/clsu-campus-banner.jpg"}
+                alt={product.name}
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (!img.dataset.fallbackApplied) {
+                    img.dataset.fallbackApplied = "true";
+                    img.src = "/images/clsu-campus-banner.jpg";
+                  }
+                }}
+                className="h-full w-full object-cover"
+              />
             </div>
           </div>
 
-          {/* Product Info */}
-          <div className="product-detail__content">
-            <span className="product-detail__badge">{product.category}</span>
-            <h1 className="product-detail__title">{product.name}</h1>
+          {/* Right: Editorial Details, Quantity & Full-Width CTA */}
+          <div className="flex flex-col lg:col-span-5 lg:pt-2">
+            <h1 className="text-2xl font-medium tracking-tight text-neutral-900 sm:text-3xl">
+              {product.name}
+            </h1>
 
-            <div className="product-detail__price-row">
-              <span className="product-detail__price">{formatPHP(product.price_php)}</span>
-              <span className="product-detail__unit-label">
-                {isRiceKg
-                  ? t("perKg")
-                  : isRiceSack
-                  ? t("perSack")
-                  : product.unit_type === "packet"
-                  ? t("perPacket")
-                  : t("perUnit")}
-              </span>
-            </div>
+            <p className="mt-1.5 text-xs text-neutral-500">
+              {product.specification ||
+                `${formatPHP(product.price_php).replace(".00", "")} per ${unitSingular}`}
+              {" · "}
+              {isOutOfStock
+                ? "Out of stock"
+                : `${product.stock_qty} ${unitSingular}${product.stock_qty === 1 ? "" : "s"} available`}
+            </p>
 
-            {product.description && (
-              <div className="product-detail__desc">
-                <p>{product.description}</p>
-              </div>
-            )}
-
-            {/* Special Rice Sack Unit Explainer */}
-            {isRiceKg && (
-              <div className="product-detail__rice-notice">
-                <Info size={16} aria-hidden="true" className="product-detail__notice-icon" />
-                <p>
-                  <strong>Rice Unit Rules:</strong> 25 kg = 1 Sack. When ordering 25 kg or more,
-                  your order will automatically be transacted as full sacks plus any remaining loose kilograms.
-                </p>
-              </div>
-            )}
-
-            {/* Out of Stock Notice Banner */}
-            {isOutOfStock && (
-              <div className="product-detail__out-of-stock-notice">
-                <Info size={16} aria-hidden="true" />
-                <span>{t("outOfStock")}</span>
-              </div>
-            )}
-
-            {/* Quantity Selector & Sack Breakdown */}
-            <div className="product-detail__order-box">
-              <div className="product-detail__qty-row">
-                <label htmlFor="qty-input" className="product-detail__qty-label">
-                  {t("quantity")} ({isRiceKg ? "kg" : isRiceSack ? "sacks" : "units"}):
+            {/* Minimal Quantity Row */}
+            <div className="mt-8 border-y border-neutral-900/10 py-3.5">
+              <div className="flex items-center justify-between gap-4">
+                <label
+                  htmlFor="product-qty-input"
+                  className="text-xs font-medium text-neutral-600"
+                >
+                  {t("quantity")} ({unitSingular})
                 </label>
 
-                <div className="product-detail__qty-controls">
+                <div className="inline-flex items-center gap-3">
                   <button
                     type="button"
-                    className="qty-btn"
-                    onClick={() => setQuantity((q) => Math.max(1, q - (isRiceKg ? 5 : 1)))}
+                    onClick={() =>
+                      setQuantity((q) => Math.max(1, q - stepAmount))
+                    }
                     disabled={quantity <= 1 || isOutOfStock}
+                    aria-label="Decrease quantity"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-neutral-900/15 text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-30"
                   >
-                    -
+                    <Minus size={12} />
                   </button>
+
                   <input
-                    id="qty-input"
+                    id="product-qty-input"
                     type="number"
-                    min="1"
-                    max={product.stock_qty}
-                    value={quantity}
+                    min={1}
+                    max={Math.max(1, product.stock_qty)}
+                    value={isOutOfStock ? 0 : quantity}
+                    disabled={isOutOfStock}
                     onChange={(e) => {
                       const val = parseInt(e.target.value, 10);
-                      if (!isNaN(val)) setQuantity(Math.max(1, Math.min(product.stock_qty, val)));
+                      if (!isNaN(val)) {
+                        setQuantity(
+                          Math.max(1, Math.min(product.stock_qty, val))
+                        );
+                      }
                     }}
-                    className="qty-input"
-                    disabled={isOutOfStock}
+                    className="w-12 bg-transparent text-center text-sm font-medium tabular-nums text-neutral-900 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   />
+
                   <button
                     type="button"
-                    className="qty-btn"
-                    onClick={() => setQuantity((q) => Math.min(product.stock_qty, q + (isRiceKg ? 5 : 1)))}
+                    onClick={() =>
+                      setQuantity((q) =>
+                        Math.min(product.stock_qty, q + stepAmount)
+                      )
+                    }
                     disabled={quantity >= product.stock_qty || isOutOfStock}
+                    aria-label="Increase quantity"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-neutral-900/15 text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-30"
                   >
-                    +
+                    <Plus size={12} />
                   </button>
                 </div>
               </div>
 
-              {/* Rice Breakdown Output */}
               {isRiceKg && riceBreakdown && (
-                <div className="product-detail__breakdown">
-                  <span className="breakdown-label">Line Item Breakdown:</span>
-                  <span className="breakdown-value">
-                    {riceBreakdown.sacks > 0
-                      ? `${riceBreakdown.sacks} ${riceBreakdown.sacks === 1 ? "sack (25 kg)" : "sacks (50+ kg)"}`
-                      : ""}
-                    {riceBreakdown.sacks > 0 && riceBreakdown.looseKg > 0 ? " + " : ""}
-                    {riceBreakdown.looseKg > 0 ? `${riceBreakdown.looseKg} loose kg` : ""}
-                  </span>
-                </div>
+                <p className="mt-2 text-right text-[11px] text-neutral-500">
+                  {riceBreakdown.sacks > 0
+                    ? `${riceBreakdown.sacks} ${riceBreakdown.sacks === 1 ? "sack (25 kg)" : "sacks"}`
+                    : ""}
+                  {riceBreakdown.sacks > 0 && riceBreakdown.looseKg > 0
+                    ? " + "
+                    : ""}
+                  {riceBreakdown.looseKg > 0
+                    ? `${riceBreakdown.looseKg} loose kg`
+                    : ""}
+                </p>
               )}
+            </div>
 
-              {/* Total Calculation */}
-              <div className="product-detail__total-row">
-                <span className="total-label">{t("subtotalVal")}:</span>
-                <span className="total-value">{formatPHP(product.price_php * quantity)}</span>
-              </div>
+            {/* Full-Width Minimal Add-to-Cart Bar */}
+            <button
+              type="button"
+              disabled={isOutOfStock}
+              onClick={handleAddToCart}
+              className={`mt-5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 text-xs font-medium tracking-[0.14em] uppercase transition-colors ${
+                isOutOfStock
+                  ? "cursor-not-allowed bg-neutral-300 text-neutral-500"
+                  : added
+                  ? "bg-[#009639] text-white"
+                  : "bg-neutral-900 text-white hover:bg-[#009639]"
+              }`}
+            >
+              {isOutOfStock ? (
+                <span>{t("outOfStock")}</span>
+              ) : added ? (
+                <>
+                  <Check size={15} aria-hidden="true" />
+                  <span>{t("addedToCart")}</span>
+                </>
+              ) : (
+                <span>
+                  {t("addToCart")} &mdash;{" "}
+                  {formatPHP(product.price_php * quantity).replace(".00", "")}
+                </span>
+              )}
+            </button>
 
-              {/* Actions */}
-              <div className="product-detail__actions">
-                <button
-                  type="button"
-                  className="add-to-cart-btn"
-                  disabled={isOutOfStock}
-                  onClick={handleAddToCart}
-                  data-added={added}
-                >
-                  {added ? (
-                    <>
-                      <Check size={18} aria-hidden="true" />
-                      <span>{t("addedToCart")}</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingCart size={18} aria-hidden="true" />
-                      <span>{isOutOfStock ? t("outOfStock") : t("addToCart")}</span>
-                    </>
-                  )}
-                </button>
+            {/* Quiet Pickup & Unit Note */}
+            <p className="mt-3 text-xs leading-relaxed text-neutral-500">
+              {formatPHP(product.price_php).replace(".00", "")} per{" "}
+              {unitSingular} &middot; Pickup at CRRDC, RET Complex, CLSU.
+              {isRiceKg ? " 25 kg equals 1 full sack." : ""}
+            </p>
+
+            {/* Editorial Description */}
+            <div className="mt-10 border-t border-neutral-900/10 pt-8">
+              <h2 className="text-xs font-semibold text-neutral-900">
+                About This Product
+              </h2>
+
+              <div className="mt-4 space-y-4 text-sm leading-[1.8] text-neutral-600">
+                {product.description && <p>{product.description}</p>}
+                <p>
+                  Developed, verified, and distributed by the Crops and
+                  Resources Research and Development Center at Central Luzon
+                  State University.
+                </p>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <style>{`
-        .product-detail {
-          padding-block: var(--space-12);
-        }
-        .product-detail__container {
-          max-width: var(--container-max);
-          margin-inline: auto;
-          padding-inline: var(--gutter);
-        }
-        .product-detail__breadcrumbs {
-          display: flex;
-          align-items: center;
-          gap: var(--space-2);
-          font-size: var(--text-sm);
-          margin-bottom: var(--space-8);
-        }
-        .breadcrumb-link {
-          font-weight: 500;
-          color: var(--color-primary);
-          text-decoration: none;
-        }
-        .breadcrumb-link:hover {
-          color: var(--color-primary-dark);
-          text-decoration: underline;
-        }
-        .breadcrumb-sep {
-          color: var(--color-ink-3);
-        }
-        .breadcrumb-current {
-          color: var(--color-ink-2);
-          font-weight: 600;
-        }
-        .product-detail__back:hover {
-          color: var(--color-primary-dark);
-        }
-
-        .product-detail__grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--space-12);
-          align-items: start;
-        }
-
-        /* Media */
-        .product-detail__media {
-          background-color: var(--color-paper-2);
-          border: 1px solid var(--color-border);
-          border-radius: var(--radius-xl);
-          aspect-ratio: 4 / 3;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          position: relative;
-          overflow: hidden;
-        }
-        .product-detail__image-placeholder {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: var(--space-4);
-          color: var(--color-ink-3);
-        }
-        .product-detail__icon {
-          color: var(--color-primary);
-          opacity: 0.6;
-        }
-        .product-detail__category-tag {
-          font-size: var(--text-xs);
-          font-weight: 700;
-          letter-spacing: 0.1em;
-          color: var(--color-primary-dark);
-        }
-
-        /* Content */
-        .product-detail__badge {
-          display: inline-block;
-          font-size: var(--text-xs);
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--color-primary);
-          margin-bottom: var(--space-2);
-        }
-        .product-detail__title {
-          font-size: var(--text-3xl);
-          color: var(--color-primary-dark);
-          margin: 0 0 var(--space-4);
-          line-height: 1.2;
-        }
-        .product-detail__price-row {
-          display: flex;
-          align-items: baseline;
-          gap: var(--space-3);
-          margin-bottom: var(--space-6);
-        }
-        .product-detail__price {
-          font-family: var(--font-mono);
-          font-size: var(--text-2xl);
-          font-weight: 700;
-          color: var(--color-ink);
-        }
-        .product-detail__unit-label {
-          font-size: var(--text-sm);
-          color: var(--color-ink-3);
-        }
-
-        .product-detail__desc {
-          font-size: var(--text-base);
-          color: var(--color-ink-2);
-          line-height: 1.6;
-          margin-bottom: var(--space-6);
-          padding-bottom: var(--space-6);
-          border-bottom: 1px solid var(--color-border);
-        }
-
-        /* Rice Notice */
-        .product-detail__rice-notice {
-          display: flex;
-          gap: var(--space-3);
-          padding: var(--space-4);
-          background-color: oklch(from var(--color-primary) l c h / 0.06);
-          border: 1px solid oklch(from var(--color-primary) l c h / 0.2);
-          border-radius: var(--radius-md);
-          margin-bottom: var(--space-6);
-          font-size: var(--text-xs);
-          color: var(--color-ink-2);
-          line-height: 1.5;
-        }
-        .product-detail__notice-icon {
-          color: var(--color-primary);
-          flex-shrink: 0;
-          margin-top: 1px;
-        }
-
-        .product-detail__out-of-stock-notice {
-          display: flex;
-          align-items: center;
-          gap: var(--space-3);
-          padding: var(--space-4);
-          background-color: oklch(from var(--color-error) l c h / 0.08);
-          border: 1px solid oklch(from var(--color-error) l c h / 0.2);
-          border-radius: var(--radius-md);
-          margin-bottom: var(--space-6);
-          font-size: var(--text-sm);
-          font-weight: 600;
-          color: var(--color-error);
-        }
-
-        /* Order Box */
-        .product-detail__order-box {
-          background-color: var(--color-paper);
-          border: 1px solid var(--color-border);
-          border-radius: var(--radius-lg);
-          padding: var(--space-6);
-          display: flex;
-          flex-direction: column;
-          gap: var(--space-4);
-        }
-        .product-detail__qty-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        .product-detail__qty-label {
-          font-size: var(--text-sm);
-          font-weight: 600;
-          color: var(--color-ink);
-        }
-        .product-detail__qty-controls {
-          display: flex;
-          align-items: center;
-          border: 1px solid var(--color-border);
-          border-radius: var(--radius-md);
-          overflow: hidden;
-        }
-        .qty-btn {
-          width: 2.2rem;
-          height: 2.2rem;
-          border: none;
-          background-color: var(--color-paper-2);
-          color: var(--color-ink);
-          font-weight: 700;
-          cursor: pointer;
-        }
-        .qty-btn:hover:not(:disabled) {
-          background-color: var(--color-paper-3);
-        }
-        .qty-input {
-          width: 3.5rem;
-          height: 2.2rem;
-          border: none;
-          border-inline: 1px solid var(--color-border);
-          text-align: center;
-          font-family: var(--font-mono);
-          font-size: var(--text-sm);
-          font-weight: 600;
-        }
-
-        .product-detail__breakdown {
-          display: flex;
-          justify-content: space-between;
-          font-size: var(--text-xs);
-          padding: var(--space-2) var(--space-3);
-          background-color: var(--color-paper-2);
-          border-radius: var(--radius-sm);
-        }
-        .breakdown-label { color: var(--color-ink-3); }
-        .breakdown-value { font-weight: 600; color: var(--color-primary-dark); }
-
-        .product-detail__total-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: baseline;
-          padding-top: var(--space-2);
-          border-top: 1px dashed var(--color-border);
-        }
-        .total-label { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
-        .total-value { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: 700; color: var(--color-primary-dark); }
-
-        .add-to-cart-btn {
-          width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: var(--space-2);
-          padding: var(--space-3) var(--space-6);
-          background-color: var(--color-primary);
-          color: var(--color-primary-fg);
-          border: none;
-          border-radius: var(--radius-md);
-          font-size: var(--text-base);
-          font-weight: 600;
-          cursor: pointer;
-          transition: background-color var(--dur-fast) var(--ease-out);
-        }
-        .add-to-cart-btn:hover:not(:disabled) {
-          background-color: var(--color-primary-hover);
-        }
-        .add-to-cart-btn[data-added="true"] {
-          background-color: var(--color-success);
-        }
-        .add-to-cart-btn:disabled {
-          background-color: var(--color-border);
-          color: var(--color-ink-3);
-          cursor: not-allowed;
-        }
-
-        @media (max-width: 768px) {
-          .product-detail__grid { grid-template-columns: 1fr; }
-        }
-      `}</style>
     </div>
   );
 }

@@ -36,9 +36,6 @@ export function Contact() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#008736]/10 text-[#008736] text-xs font-semibold uppercase tracking-wider mb-3">
-            <span>Location & Inquiries</span>
-          </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
             Connect With CRRDC at CLSU Main Campus
           </h2>
@@ -50,7 +47,7 @@ export function Contact() {
         {/* Top Info Grid */}
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-xl bg-white border border-neutral-200 shadow-2xs">
-            <div className="w-9 h-9 rounded-lg bg-[#008736]/10 text-[#008736] flex items-center justify-center mb-3">
+            <div className="w-9 h-9 rounded-lg bg-[#009639]/10 text-[#009639] flex items-center justify-center mb-3">
               <MapPin className="w-5 h-5" />
             </div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
@@ -62,13 +59,13 @@ export function Contact() {
             <p className="text-[11px] text-neutral-600 mt-0.5">
               CLSU Main Campus, Muñoz, Nueva Ecija
             </p>
-            <span className="inline-block mt-2 font-mono text-[10px] text-[#008736] bg-[#008736]/10 px-1.5 py-0.5 rounded">
+            <span className="inline-block mt-2 font-mono text-[10px] text-[#009639] bg-[#009639]/10 px-1.5 py-0.5 rounded">
               {contactData.plusCode}
             </span>
           </div>
 
           <div className="p-4 rounded-xl bg-white border border-neutral-200 shadow-2xs">
-            <div className="w-9 h-9 rounded-lg bg-[#008736]/10 text-[#008736] flex items-center justify-center mb-3">
+            <div className="w-9 h-9 rounded-lg bg-[#009639]/10 text-[#009639] flex items-center justify-center mb-3">
               <Clock className="w-5 h-5" />
             </div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
@@ -86,7 +83,7 @@ export function Contact() {
           </div>
 
           <div className="p-4 rounded-xl bg-white border border-neutral-200 shadow-2xs">
-            <div className="w-9 h-9 rounded-lg bg-[#008736]/10 text-[#008736] flex items-center justify-center mb-3">
+            <div className="w-9 h-9 rounded-lg bg-[#009639]/10 text-[#009639] flex items-center justify-center mb-3">
               <Phone className="w-5 h-5" />
             </div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
@@ -104,7 +101,7 @@ export function Contact() {
           </div>
 
           <div className="p-4 rounded-xl bg-white border border-neutral-200 shadow-2xs">
-            <div className="w-9 h-9 rounded-lg bg-[#008736]/10 text-[#008736] flex items-center justify-center mb-3">
+            <div className="w-9 h-9 rounded-lg bg-[#009639]/10 text-[#009639] flex items-center justify-center mb-3">
               <Mail className="w-5 h-5" />
             </div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
@@ -128,7 +125,7 @@ export function Contact() {
           <div className="lg:col-span-7 bg-white rounded-2xl border border-neutral-200 overflow-hidden shadow-sm">
             <div className="p-4 border-b border-neutral-200 flex items-center justify-between bg-[#fbfcf9]">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#008736]" />
+                <MapPin className="w-4 h-4 text-[#009639]" />
                 <span className="text-xs font-bold text-neutral-900">
                   Google Maps Satellite & Street View Embed
                 </span>
@@ -137,7 +134,7 @@ export function Contact() {
                 href={contactData.mapsDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[11px] font-semibold text-[#008736] hover:underline flex items-center gap-1"
+                className="text-[11px] font-semibold text-[#009639] hover:underline flex items-center gap-1"
               >
                 <span>Open in Google Maps</span>
                 <ExternalLink className="w-3 h-3" />
@@ -178,11 +175,11 @@ export function Contact() {
             </p>
 
             {formSubmitted ? (
-              <div className="mt-6 p-5 rounded-xl bg-[#e8f5e9] border border-[#008736]/30 text-center space-y-3">
-                <div className="w-10 h-10 rounded-full bg-[#008736] text-white mx-auto flex items-center justify-center">
+              <div className="mt-6 p-5 rounded-xl bg-[#e6f5ec] text-center space-y-3 shadow-xs">
+                <div className="w-10 h-10 rounded-full bg-[#009639] text-white mx-auto flex items-center justify-center">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
-                <h4 className="text-sm font-bold text-[#124d26]">
+                <h4 className="text-sm font-bold text-[#007a2e]">
                   Inquiry Dispatched to CRRDC Records
                 </h4>
                 <p className="text-xs text-neutral-700 leading-relaxed">
@@ -190,7 +187,7 @@ export function Contact() {
                 </p>
                 <button
                   onClick={() => setFormSubmitted(false)}
-                  className="px-4 py-1.5 rounded bg-white text-xs font-semibold text-[#008736] border border-[#008736]/30 hover:bg-neutral-50"
+                  className="px-4 py-1.5 rounded bg-white text-xs font-semibold text-[#009639] shadow-xs transition hover:-translate-y-0.5 hover:bg-neutral-50"
                 >
                   Submit Another Inquiry
                 </button>
@@ -204,7 +201,7 @@ export function Contact() {
                   <select
                     value={formData.inquiryType}
                     onChange={(e) => setFormData({ ...formData, inquiryType: e.target.value })}
-                    className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 bg-white text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#008736]/40"
+                    className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 bg-white text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#009639]/40"
                     required
                   >
                     <option value="General Institutional Inquiry">General Institutional Inquiry</option>
@@ -226,7 +223,7 @@ export function Contact() {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="e.g. Dr. Maria Santos"
-                      className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#008736]/40"
+                      className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#009639]/40"
                       required
                     />
                   </div>
@@ -240,7 +237,7 @@ export function Contact() {
                       value={formData.organization}
                       onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
                       placeholder="e.g. Nueva Ecija Farmers Coop"
-                      className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#008736]/40"
+                      className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#009639]/40"
                     />
                   </div>
                 </div>
@@ -255,7 +252,7 @@ export function Contact() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="name@agency.gov.ph"
-                      className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#008736]/40"
+                      className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#009639]/40"
                       required
                     />
                   </div>
@@ -269,7 +266,7 @@ export function Contact() {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="(+63) 9xx-xxx-xxxx"
-                      className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#008736]/40"
+                      className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#009639]/40"
                     />
                   </div>
                 </div>
@@ -283,14 +280,14 @@ export function Contact() {
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="Specify the details of your requested collaboration, seed volume, or laboratory service..."
-                    className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#008736]/40"
+                    className="w-full text-xs p-2.5 rounded-lg border border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#009639]/40"
                     required
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 px-4 rounded-lg bg-[#008736] hover:bg-[#124d26] text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full py-2.5 px-4 rounded-lg bg-[#009639] hover:bg-[#007a2e] text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Transmit Official Communication</span>
@@ -327,7 +324,7 @@ export function Contact() {
                     <td className="py-3.5 px-4 font-bold text-neutral-900">{entry.title}</td>
                     <td className="py-3.5 px-4 font-mono text-[11px] text-neutral-600">{entry.nameOrOffice}</td>
                     <td className="py-3.5 px-4">
-                      <div className="font-mono text-[11px] text-[#008736]">{entry.email}</div>
+                      <div className="font-mono text-[11px] text-[#009639]">{entry.email}</div>
                       <div className="text-[10px] text-neutral-400">{entry.telephoneExt}</div>
                     </td>
                     <td className="py-3.5 px-4 text-[11px] text-neutral-500 hidden md:table-cell">

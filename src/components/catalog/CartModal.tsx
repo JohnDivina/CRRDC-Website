@@ -9,13 +9,8 @@ import {
   Trash2,
   Plus,
   Minus,
-  Tag,
-  QrCode,
-  MapPin,
-  Clock,
   ArrowRight,
   ShoppingBag,
-  Check
 } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { formatPHP } from "@/types";
@@ -28,9 +23,6 @@ interface CartModalProps {
 export default function CartModal({ isOpen, onClose }: CartModalProps) {
   const { items, totalItems, totalPHP, updateQuantity, removeItem, clearCart } = useCart();
 
-  const [voucherCode, setVoucherCode] = useState("");
-  const [voucherDiscount, setVoucherDiscount] = useState(0);
-  const [voucherMessage, setVoucherMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const clearBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -47,25 +39,7 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
 
   if (!isOpen) return null;
 
-  const handleApplyVoucher = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = voucherCode.trim().toUpperCase();
-    if (!code) return;
-
-    if (code === "COOP10" || code === "CLSU10") {
-      const discount = Math.round(totalPHP * 0.1);
-      setVoucherDiscount(discount);
-      setVoucherMessage({ text: "10% Coop Member Discount applied!", type: "success" });
-    } else if (code === "CRRDC" || code === "AGRI50") {
-      setVoucherDiscount(50);
-      setVoucherMessage({ text: "₱50 Agricultural Voucher applied!", type: "success" });
-    } else {
-      setVoucherDiscount(0);
-      setVoucherMessage({ text: "Invalid or expired voucher code", type: "error" });
-    }
-  };
-
-  const finalTotal = Math.max(0, totalPHP - voucherDiscount);
+  const finalTotal = totalPHP;
 
   return (
     <>
@@ -194,28 +168,6 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
                 })}
               </div>
 
-              {/* Voucher Code Box */}
-              <form onSubmit={handleApplyVoucher} className="voucher-box">
-                <div className="voucher-input-row">
-                  <Tag size={16} className="voucher-icon" />
-                  <input
-                    type="text"
-                    className="voucher-input"
-                    placeholder="Enter coop or voucher code"
-                    value={voucherCode}
-                    onChange={(e) => setVoucherCode(e.target.value)}
-                  />
-                  <button type="submit" className="voucher-apply-btn">
-                    Apply
-                  </button>
-                </div>
-                {voucherMessage && (
-                  <p className={`voucher-msg msg--${voucherMessage.type}`}>
-                    {voucherMessage.text}
-                  </p>
-                )}
-              </form>
-
               {/* Order Summary Card */}
               <div className="summary-card">
                 <h3 className="summary-title">Order summary</h3>
@@ -224,13 +176,6 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
                   <span className="row-label">Subtotal ({totalItems} units)</span>
                   <span className="row-val">{formatPHP(totalPHP).replace(".00", "")}</span>
                 </div>
-
-                {voucherDiscount > 0 && (
-                  <div className="summary-row row--discount">
-                    <span className="row-label">Coop Voucher Discount</span>
-                    <span className="row-val">- {formatPHP(voucherDiscount).replace(".00", "")}</span>
-                  </div>
-                )}
 
                 <div className="summary-row">
                   <span className="row-label">Handling fee</span>
@@ -247,34 +192,6 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
                 <div className="summary-row row--total">
                   <span className="total-label">Total to pay</span>
                   <span className="total-val">{formatPHP(finalTotal).replace(".00", "")}</span>
-                </div>
-              </div>
-
-              {/* HOW YOU PAY & CLAIM Card */}
-              <div className="claim-card">
-                <span className="claim-header-tag">HOW YOU PAY &amp; CLAIM</span>
-
-                <div className="claim-content-row">
-                  <div className="qr-badge" aria-hidden="true">
-                    <QrCode size={20} className="qr-icon" />
-                  </div>
-                  <div className="claim-text">
-                    <h4 className="claim-title">Checkout generates your Order Slip</h4>
-                    <p className="claim-desc">
-                      Pay at the CLSU Cashier&apos;s Office with your Order Slip, then show your Official Receipt (OR) at the CRRDC Lab to claim.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="claim-pills-row">
-                  <span className="claim-pill">
-                    <MapPin size={12} className="pill-ico" />
-                    <span>Cashier → CRRDC Lab</span>
-                  </span>
-                  <span className="claim-pill">
-                    <Clock size={12} className="pill-ico" />
-                    <span>Mon–Fri · 8AM–5PM</span>
-                  </span>
                 </div>
               </div>
             </>
@@ -397,7 +314,7 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
         .continue-shopping-btn {
           padding: 10px 22px;
           border-radius: 10px;
-          background-color: #008736;
+          background-color: #009639;
           color: #ffffff;
           font-weight: 700;
           font-size: 0.84rem;
@@ -516,7 +433,7 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
           color: #ffffff;
         }
         .stepper-action-btn--plus:hover:not(:disabled) {
-          background-color: #008736;
+          background-color: #009639;
         }
         .stepper-display {
           font-size: 0.78rem;
@@ -547,7 +464,7 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
           gap: 8px;
         }
         .voucher-icon {
-          color: #008736;
+          color: #009639;
           flex-shrink: 0;
         }
         .voucher-input {
@@ -564,7 +481,7 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
         .voucher-apply-btn {
           border: none;
           background: transparent;
-          color: #008736;
+          color: #009639;
           font-size: 0.82rem;
           font-weight: 700;
           cursor: pointer;
@@ -578,7 +495,7 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
           margin: 0;
         }
         .msg--success {
-          color: #16a34a;
+          color: #009639;
           font-weight: 600;
         }
         .msg--error {
@@ -613,10 +530,10 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
           color: #1e293b;
         }
         .row--discount .row-val {
-          color: #16a34a;
+          color: #009639;
         }
         .val--free {
-          color: #008736;
+          color: #009639;
           font-weight: 700;
         }
         .summary-divider {
@@ -743,8 +660,8 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
           min-height: 44px;
           padding: 12px 20px;
           border-radius: 10px;
-          border: 1px solid #008736;
-          background-color: #008736;
+          border: 1px solid #009639;
+          background-color: #009639;
           color: #ffffff;
           font-size: 0.86rem;
           font-weight: 600;
@@ -755,9 +672,9 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
         }
         :global(.checkout-btn:hover),
         :global(.checkout-btn:focus-visible) {
-          background-color: #124d26;
+          background-color: #007a2e;
           color: #ffffff;
-          border-color: #124d26;
+          border-color: #007a2e;
         }
       `}</style>
     </ModalWrapper>
@@ -767,8 +684,6 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
       onClose={() => setConfirmClearOpen(false)}
       onConfirm={() => {
         clearCart();
-        setVoucherDiscount(0);
-        setVoucherMessage(null);
       }}
       title="Clear your cart?"
       message="This will remove all items from your cart."

@@ -39,7 +39,7 @@ export function Footer() {
               </div>
 
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-400">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-[#009639]">
                   Central Luzon State University
                 </span>
                 <span className="text-base font-bold text-white leading-tight">
@@ -52,14 +52,14 @@ export function Footer() {
               The Crops and Resources Research and Development Center (CRRDC) is the apex agricultural science institution under the Office of the Vice President for Research and Extension (OVPRE) at Central Luzon State University, Science City of Muñoz, Nueva Ecija.
             </p>
 
-            <div className="pt-2 text-[11px] text-emerald-300/80 font-mono">
+            <div className="pt-2 text-[11px] text-neutral-300 font-mono">
               University Charter: Republic Act No. 4067
             </div>
           </div>
 
           {/* Col 2: Institutional Navigation */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#009639]">
               Navigation
             </h4>
             <ul className="space-y-2 text-xs text-neutral-300">
@@ -98,7 +98,7 @@ export function Footer() {
 
           {/* Col 3: Research Divisions */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#009639]">
               Operating Divisions
             </h4>
             <ul className="space-y-2 text-xs text-neutral-300">
@@ -135,27 +135,27 @@ export function Footer() {
 
           {/* Col 4: Campus Contact & Transparency */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#009639]">
               Center Headquarters
             </h4>
             <div className="text-xs text-neutral-300 space-y-1.5">
               <div className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                <MapPin className="w-3.5 h-3.5 text-[#009639] flex-shrink-0 mt-0.5" />
                 <span>CRRDC Complex, RET Avenue, CLSU, Science City of Muñoz, 3120 Nueva Ecija</span>
               </div>
               <div className="flex items-center gap-2 font-mono text-[11px]">
-                <Phone className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                <Phone className="w-3.5 h-3.5 text-[#009639] flex-shrink-0" />
                 <span>{contactData.contactNumbers.trunkline}</span>
               </div>
               <div className="flex items-center gap-2 font-mono text-[11px]">
-                <Mail className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                <Mail className="w-3.5 h-3.5 text-[#009639] flex-shrink-0" />
                 <span>{contactData.officialEmails.general}</span>
               </div>
             </div>
 
             {/* Transparency Seal / FOI Reference */}
             <div className="pt-3 border-t border-white/10 flex items-center gap-2 text-[11px] text-neutral-400">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#009639] flex-shrink-0" />
               <span>CLSU Freedom of Information (FOI) Compliant</span>
             </div>
           </div>

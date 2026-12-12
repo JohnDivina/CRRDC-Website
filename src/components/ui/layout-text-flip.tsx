@@ -45,7 +45,7 @@ export function LayoutTextFlip({
       {words.length > 0 && (
         <motion.span
           layout
-          className="relative inline-block w-fit overflow-hidden rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-2xl font-bold tracking-tight text-[#124d26] shadow-sm md:text-4xl"
+          className="relative inline-block w-fit overflow-hidden rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-2xl font-bold tracking-tight text-[#007a2e] shadow-sm md:text-4xl"
         >
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span

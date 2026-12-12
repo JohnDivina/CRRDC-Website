@@ -154,7 +154,7 @@ export default function AddToCartModal({
           height: 48px;
           border-radius: 50%;
           background-color: #dcfce7;
-          color: #008736;
+          color: #009639;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -227,7 +227,7 @@ export default function AddToCartModal({
         .product-subtotal {
           font-size: 1.1rem;
           font-weight: 800;
-          color: #008736;
+          color: #009639;
         }
 
         .modal-actions {
@@ -258,7 +258,7 @@ export default function AddToCartModal({
           padding: 12px 14px;
           border-radius: 12px;
           border: none;
-          background-color: #008736;
+          background-color: #009639;
           color: #ffffff;
           font-weight: 800;
           font-size: 0.84rem;
@@ -267,7 +267,7 @@ export default function AddToCartModal({
           transition: background-color 140ms ease;
         }
         .view-cart-btn:hover {
-          background-color: #124d26;
+          background-color: #007a2e;
         }
       `}</style>
     </ModalWrapper>

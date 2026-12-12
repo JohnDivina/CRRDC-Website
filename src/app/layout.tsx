@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import ActiveOrderBanner from "@/components/layout/ActiveOrderBanner";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://crrdc.clsu.edu.ph"),
@@ -51,14 +52,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="min-h-screen flex flex-col bg-[#fbfcf9] text-[#18231c] font-sans antialiased selection:bg-[#008736]/20 selection:text-[#124d26]">
+      <body className="min-h-screen flex flex-col bg-[#fbfcf9] text-[#18231c] font-sans antialiased selection:bg-[#009639]/20 selection:text-[#007a2e]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-[#008736] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-[#009639] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none"
         >
           Skip to main content
         </a>
         {children}
+        <ActiveOrderBanner />
       </body>
     </html>
   );

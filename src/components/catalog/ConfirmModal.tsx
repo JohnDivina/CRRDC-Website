@@ -162,14 +162,14 @@ export default function ConfirmModal({
         .confirm-btn--cancel:focus-visible {
           background-color: #d89700 !important;
           border-color: #d89700 !important;
-          color: var(--color-primary-dark, #14532d) !important;
+          color: var(--color-primary-dark, #007a2e) !important;
           transform: none !important;
         }
 
         /* Primary (Clear Cart) button */
         .confirm-btn--danger {
-          background-color: var(--color-primary-dark, #14532d);
-          border-color: var(--color-primary-dark, #14532d);
+          background-color: var(--color-primary-dark, #007a2e);
+          border-color: var(--color-primary-dark, #007a2e);
           color: var(--color-primary-fg, #ffffff);
           font-weight: 700;
         }
@@ -177,7 +177,7 @@ export default function ConfirmModal({
         .confirm-btn--danger:focus-visible {
           background-color: #d89700 !important;
           border-color: #d89700 !important;
-          color: var(--color-primary-dark, #14532d) !important;
+          color: var(--color-primary-dark, #007a2e) !important;
           transform: none !important;
         }
 

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Browse CRRDC's full catalog of certified seeds, rice, seedlings, and agricultural inputs developed and distributed by CLSU.",
 };
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function CatalogPage() {
   const products = await getProducts();

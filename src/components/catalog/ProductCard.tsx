@@ -159,9 +159,8 @@ export default function ProductCard({ product }: ProductCardProps) {
                       transform var(--dur-fast) var(--ease-out);
         }
         .product-card:hover {
-          border-color: var(--color-primary);
-          box-shadow: 0 6px 24px oklch(0% 0 0 / 0.08);
-          transform: translateY(-2px);
+          box-shadow: 0 14px 30px oklch(0% 0 0 / 0.09);
+          transform: translateY(-4px);
         }
         .product-card[data-out-of-stock="true"] {
           opacity: 0.75;

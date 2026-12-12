@@ -120,7 +120,7 @@ export const NavBody = ({
       className={cn(
         "relative z-[60] mx-auto hidden flex-row items-center justify-between backdrop-blur-md lg:flex",
         visible
-          ? "w-[1000px] max-w-[94vw] translate-y-3 rounded-full border border-neutral-200/80 bg-white/90 px-6 py-2.5 shadow-lg shadow-black/[0.04]"
+          ? "w-[1120px] max-w-[95vw] translate-y-3 rounded-full border border-neutral-200/80 bg-white/90 px-6 py-2.5 shadow-lg shadow-black/[0.04]"
           : "w-full max-w-full translate-y-0 rounded-none border-b border-neutral-200/80 bg-white/95 px-8 py-3.5 shadow-none",
         className,
       )}
@@ -183,15 +183,9 @@ export const MobileNav = ({
 
   return (
     <div
-      style={{
-        transition:
-          "width 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.35s ease, background-color 0.3s ease, box-shadow 0.35s ease",
-      }}
       className={cn(
-        "relative z-50 mx-auto flex flex-col items-center justify-between backdrop-blur-md lg:hidden",
-        visible
-          ? "w-[92%] translate-y-2 rounded-2xl border border-neutral-200/80 bg-white/95 px-4 py-2.5 shadow-md"
-          : "w-full translate-y-0 rounded-none border-b border-neutral-200/80 bg-white/95 px-4 py-3 shadow-none",
+        "relative z-50 mx-auto flex w-full flex-col items-center justify-between border-b border-neutral-200/80 bg-white/95 px-4 py-3 transition-shadow duration-200 lg:hidden",
+        visible ? "shadow-sm" : "shadow-none",
         className,
       )}
     >
@@ -362,7 +356,7 @@ export const NavbarButton = ({
     dark:
       "bg-neutral-900 text-white hover:bg-neutral-800",
     gradient:
-      "bg-[#008736] text-white hover:bg-[#00702d] shadow-sm",
+      "bg-[#009639] text-white hover:bg-[#007a2e] shadow-sm",
   };
 
   return (

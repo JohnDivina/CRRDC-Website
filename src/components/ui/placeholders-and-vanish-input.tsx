@@ -29,6 +29,7 @@ type PlaceholdersAndVanishInputProps = {
   ariaLabel?: string;
   className?: string;
   vanishOnSubmit?: boolean;
+  initialValue?: string;
 };
 
 export function PlaceholdersAndVanishInput({
@@ -38,9 +39,10 @@ export function PlaceholdersAndVanishInput({
   ariaLabel = "Search",
   className,
   vanishOnSubmit = true,
+  initialValue = "",
 }: PlaceholdersAndVanishInputProps) {
   const [currentPlaceholder, setCurrentPlaceholder] = useState(0);
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initialValue);
   const [animating, setAnimating] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -193,7 +195,7 @@ export function PlaceholdersAndVanishInput({
       role="search"
       onSubmit={handleSubmit}
       className={cn(
-        "relative mx-auto h-12 w-full max-w-xl overflow-hidden rounded-full border border-neutral-300 bg-white shadow-sm transition focus-within:border-[#008736] focus-within:ring-2 focus-within:ring-[#008736]/15",
+        "relative mx-auto h-12 w-full max-w-xl overflow-hidden rounded-full border border-neutral-300 bg-white shadow-sm transition focus-within:border-[#009639] focus-within:ring-2 focus-within:ring-[#009639]/15",
         value && "bg-neutral-50",
         className,
       )}
@@ -227,7 +229,7 @@ export function PlaceholdersAndVanishInput({
         type="submit"
         aria-label="Submit search"
         disabled={!value.trim() || animating}
-        className="absolute right-2 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#124d26] text-white transition-colors hover:bg-[#008736] disabled:bg-neutral-200 disabled:text-neutral-500"
+        className="absolute right-2 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#007a2e] text-white transition-colors hover:bg-[#009639] disabled:bg-neutral-200 disabled:text-neutral-500"
       >
         <motion.svg
           xmlns="http://www.w3.org/2000/svg"

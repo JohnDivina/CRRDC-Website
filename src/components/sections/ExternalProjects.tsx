@@ -29,30 +29,27 @@ export function ExternalProjects() {
           {externalProjects.map((project, index) => (
             <article
               key={`${project.title}-${index}`}
-              className="group flex min-w-0 flex-col justify-between rounded-2xl border border-neutral-200/60 bg-white p-6 shadow-md transition-colors hover:border-neutral-300 hover:bg-neutral-50/70"
+              className="group flex min-w-0 flex-col justify-between rounded-2xl bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.045)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(0,0,0,0.09)]"
             >
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#008736]">
-                    Funded by{" "}
-                    <span className="font-semibold normal-case tracking-normal text-neutral-700">
-                      {project.fundedBy}
-                    </span>
-                  </p>
-                  {project.duration && (
-                    <span className="shrink-0 rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
-                      {project.duration}
-                    </span>
-                  )}
-                </div>
-
-                <h3 className="mt-2.5 text-lg font-bold tracking-tight text-neutral-900 transition-colors group-hover:text-[#008736]">
+                <h3 className="text-lg font-bold tracking-tight text-neutral-900 transition-colors group-hover:text-[#009639]">
                   {project.title}
                 </h3>
 
                 <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-neutral-600">
                   {project.description}
                 </p>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3 text-xs text-neutral-500">
+                <span className="font-medium text-neutral-700">
+                  {project.fundedBy}
+                </span>
+                {project.duration && (
+                  <span className="shrink-0 text-neutral-500">
+                    {project.duration}
+                  </span>
+                )}
               </div>
             </article>
           ))}

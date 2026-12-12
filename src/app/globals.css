@@ -50,9 +50,9 @@
   --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Official CLSU Brand Tokens */
-  --clsu-green: #008736;
-  --clsu-green-dark: #124d26;
-  --clsu-green-light: #e8f5e9;
+  --clsu-green: #009639;
+  --clsu-green-dark: #007a2e;
+  --clsu-green-light: #e6f5ec;
   --clsu-gold: #eab308;
   --clsu-gold-dim: #ca8a04;
   --clsu-paper: #fbfcf9;
@@ -65,10 +65,10 @@
   --card-foreground: #18231c;
   --popover: #ffffff;
   --popover-foreground: #18231c;
-  --primary: #008736;
+  --primary: #009639;
   --primary-foreground: #ffffff;
   --secondary: #eef3eb;
-  --secondary-foreground: #124d26;
+  --secondary-foreground: #007a2e;
   --muted: #f1f4ed;
   --muted-foreground: #526356;
   --accent: #fef08a;
@@ -76,7 +76,7 @@
   --destructive: #dc2626;
   --border: #e2e7dc;
   --input: #d8dfd1;
-  --ring: #008736;
+  --ring: #009639;
   --radius: 0.5rem;
 }
 
@@ -87,8 +87,8 @@
   --card-foreground: #f1f5f2;
   --popover: #131f18;
   --popover-foreground: #f1f5f2;
-  --primary: #22c55e;
-  --primary-foreground: #0d1611;
+  --primary: #009639;
+  --primary-foreground: #ffffff;
   --secondary: #1a2c22;
   --secondary-foreground: #e2f0e6;
   --muted: #19271f;
@@ -98,7 +98,7 @@
   --destructive: #ef4444;
   --border: #23372b;
   --input: #23372b;
-  --ring: #22c55e;
+  --ring: #009639;
 }
 
 @layer base {
@@ -108,6 +108,9 @@
   body {
     @apply bg-background text-foreground antialiased font-sans selection:bg-clsu-green/20 selection:text-clsu-green-dark;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  a, button {
+    touch-action: manipulation;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
@@ -119,8 +122,8 @@
 .institutional-grid {
   background-size: 32px 32px;
   background-image: 
-    linear-gradient(to right, rgba(0, 135, 54, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 135, 54, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(0, 150, 57, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 150, 57, 0.04) 1px, transparent 1px);
 }
 
 .paper-texture {
@@ -133,8 +136,8 @@
   background-image: 
     radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.95) 0%, rgba(246, 248, 245, 0.7) 100%),
     radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.045) 1px, transparent 0),
-    linear-gradient(to right, rgba(0, 135, 54, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 135, 54, 0.02) 1px, transparent 1px);
+    linear-gradient(to right, rgba(0, 150, 57, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 150, 57, 0.02) 1px, transparent 1px);
   background-size: 100% 100%, 18px 18px, 36px 36px, 36px 36px;
 }
 
@@ -172,10 +175,10 @@
   --color-ink-3:          #6b7c70;
 
   /* Brand greens — identical to crrdc-website */
-  --color-primary:        #008736;
+  --color-primary:        #009639;
   --color-primary-dark:   #0b1c11;
   --color-heading:        #18231c;
-  --color-primary-hover:  #124d26;
+  --color-primary-hover:  #007a2e;
   --color-primary-fg:     #ffffff;
 
   /* High-contrast monochrome accents (anti-slop) */
@@ -186,9 +189,9 @@
   /* Functional */
   --color-border:         #e2e7dc;
   --color-border-strong:  #d8dfd1;
-  --color-focus:          #008736;
+  --color-focus:          #009639;
   --color-error:          #dc2626;
-  --color-success:        #008736;
+  --color-success:        #009639;
   --color-warning:        #526356;
 
   /* Official Apple Typography */
@@ -497,9 +500,8 @@ body:has(.admin-shell) {
 .admin-shell .metric-card:hover,
 .admin-shell .stock-card:hover,
 .admin-shell .chart-box:hover {
-  transform: translateY(-4px) scale(1.008);
-  box-shadow: 0 14px 35px oklch(0% 0 0 / 0.12);
-  border-color: var(--color-primary);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px oklch(0% 0 0 / 0.09);
 }
 
 @keyframes scroll-down {

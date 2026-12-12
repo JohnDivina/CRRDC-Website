@@ -1,7 +1,10 @@
-// app/(public)/checkout/order/[orderId]/page.tsx — Order receipt & status tracking page
+// app/(shop)/checkout/order/[orderId]/page.tsx — Order Slip & live status tracking page
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getProducts } from "@/lib/products.api";
 import OrderReceiptClient from "./OrderReceiptClient";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ orderId: string }>;
@@ -10,8 +13,8 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { orderId } = await params;
   return {
-    title: `Order #${orderId.slice(0, 8)} | CRRDC — CLSU`,
-    description: "View order receipt and payment status.",
+    title: `Order Slip #${orderId.slice(0, 8).toUpperCase()} | CRRDC — CLSU`,
+    description: "View and manage your CRRDC Order Slip and pickup status.",
   };
 }
 
@@ -20,30 +23,35 @@ export default async function OrderStatusPage({ params }: PageProps) {
 
   let orderData: any = null;
   let lineItems: any[] = [];
+  const catalogProducts = await getProducts();
 
-  try {
-    const supabase = createAdminClient();
-    const { data: order } = await supabase
-      .from("orders")
-      .select("*")
-      .eq("id", orderId)
-      .single();
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const isRealSupabase = url.length > 0 && !url.includes("your-project.supabase.co");
 
-    if (order) {
-      orderData = order;
+  if (isRealSupabase) {
+    try {
+      const supabase = createAdminClient();
+      const { data: order } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("id", orderId)
+        .single();
 
-      const { data: items } = await supabase
-        .from("order_items")
-        .select("*, products(name, category)")
-        .eq("order_id", orderId);
+      if (order) {
+        orderData = order;
 
-      lineItems = items || [];
+        const { data: items } = await supabase
+          .from("order_items")
+          .select("*, products(name, category, image_url)")
+          .eq("order_id", orderId);
+
+        lineItems = items || [];
+      }
+    } catch (err) {
+      console.error("Order Status Page Error:", err);
     }
-  } catch (err) {
-    console.error("Order Status Page Error:", err);
   }
 
-  // Fallback order data if database lookup is pending or offline
   const fallbackOrder = orderData || {
     id: orderId,
     guest_id: "guest",
@@ -60,8 +68,16 @@ export default async function OrderStatusPage({ params }: PageProps) {
       order={fallbackOrder}
       items={lineItems.map((i: any) => ({
         ...i,
-        product: i.products ? { name: i.products.name, category: i.products.category } : undefined,
+        product: i.products
+          ? {
+              name: i.products.name,
+              category: i.products.category,
+              image_url: i.products.image_url,
+            }
+          : undefined,
       }))}
+      fromServer={Boolean(orderData)}
+      catalogProducts={catalogProducts}
     />
   );
 }

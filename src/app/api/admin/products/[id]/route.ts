@@ -1,5 +1,6 @@
 // app/api/admin/products/[id]/route.ts — Admin Single Product API (Update / Delete)
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { productSchema } from "@/schemas/product.schema";
 
@@ -50,6 +51,10 @@ export async function PUT(request: Request, { params }: RouteProps) {
       });
     }
 
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath("/catalog");
+
     return NextResponse.json({ ok: true, data });
   } catch (err: any) {
     return NextResponse.json(
@@ -70,6 +75,10 @@ export async function DELETE(request: Request, { params }: RouteProps) {
     if (error) {
       console.warn("Supabase Product Delete warning:", error.message);
     }
+
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath("/catalog");
 
     return NextResponse.json({ ok: true, message: "Product deleted successfully" });
   } catch (err: any) {

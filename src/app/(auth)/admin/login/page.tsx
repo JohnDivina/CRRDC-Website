@@ -16,6 +16,11 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
   const params = await searchParams;
   const error = params?.error;
 
+  // ponytail: dev-only preview shortcut — automatically disabled once Supabase is configured or in production
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const isRealSupabase = url.length > 0 && !url.includes("your-project.supabase.co");
+  const isDevPreview = process.env.NODE_ENV !== "production" && !isRealSupabase;
+
   return (
     <div className="login-page">
       <div className="login-card">
@@ -63,7 +68,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
           </div>
           <h1 className="login-title">Admin Sign In</h1>
           <p className="login-subtitle">
-            Sign in with your authorized CLSU Google account to access inventory, orders, and sales metrics.
+            Sign in as an Administrator or Master Administrator to manage shop products &amp; stocks, publish articles, and upload archive records.
           </p>
         </div>
 
@@ -78,6 +83,14 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
             <span>Continue with Google</span>
           </button>
         </form>
+
+        {isDevPreview && (
+          <div className="login-dev-box">
+            <Link href="/admin/dashboard" className="login-dev-btn">
+              Enter Admin Preview (Temporary Dev Access)
+            </Link>
+          </div>
+        )}
 
         <div className="login-footer-note">
           <Lock size={13} aria-hidden="true" />
@@ -188,6 +201,26 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
         }
         .login-google-btn:active {
           transform: translateY(1px);
+        }
+        .login-dev-box {
+          margin-bottom: var(--space-5);
+        }
+        .login-dev-btn {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 12px 16px;
+          border-radius: var(--radius-md);
+          background-color: #009639;
+          color: #ffffff;
+          font-size: var(--text-sm);
+          font-weight: 600;
+          text-decoration: none;
+          transition: background-color 140ms ease;
+        }
+        .login-dev-btn:hover {
+          background-color: #007a2e;
         }
         .login-footer-note {
           display: flex;

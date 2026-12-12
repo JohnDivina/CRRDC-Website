@@ -120,6 +120,7 @@ export async function POST(request: Request) {
       productMap = new Map(fallbackList.map((p) => [p.id, p]));
     }
 
+    // ponytail: DB setup checklist — (1) atomic timed stock-hold (reserved_qty + expires_at), (2) auto-void unpaid orders after 2h walk-in / 5PM pickup day + manual Void & Re-activate for late ORs, (3) Physical/Reserved/Free walk-in counts in admin, (4) low-stock warning + Next Batch/Substitute fallback for paid ORs
     // Validate that all products exist, are active, and have sufficient stock
     let totalOrderPHP = 0;
     const validatedLineItems: {

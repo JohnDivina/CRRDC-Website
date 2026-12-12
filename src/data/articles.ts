@@ -1,3 +1,31 @@
+export interface PersonnelProfile {
+  id: string;
+  name: string;
+  role: string;
+  avatar: string;
+}
+
+export const CRRDC_PERSONNEL: Record<string, PersonnelProfile> = {
+  franzGarcia: {
+    id: "personnel-franz-garcia",
+    name: "Dr. Franz Marielle Nogoy Garcia",
+    role: "Center Director, CRRDC",
+    avatar: "/images/crrdc-logo.png",
+  },
+  clsuResearchExtension: {
+    id: "personnel-clsu-re",
+    name: "CLSU Research & Extension",
+    role: "Research & Extension Office",
+    avatar: "/images/clsu-logo.png",
+  },
+  memoEditorial: {
+    id: "personnel-memo-editorial",
+    name: "CRRDC Communications Desk",
+    role: "MEMO Editorial Unit",
+    avatar: "/images/crrdc-logo.png",
+  },
+};
+
 export interface ArticleItem {
   slug: string;
   title: string;
@@ -6,11 +34,95 @@ export interface ArticleItem {
   content: string[];
   image: string;
   images?: string[];
+  /** Personnel credited as the project/report author (shown bottom-right on cards) */
   author: string;
   authorAvatar: string;
+  authorRole?: string;
+  /** Separate article writer/contributor displayed inside the opened article */
+  articleAuthor?: string;
+  articleAuthorAvatar?: string;
+  articleAuthorRole?: string;
   date: string;
   readTime: string;
+  youtubeId?: string;
+  youtubeUrl?: string;
 }
+
+export interface VideoArticleItem {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  duration: string;
+  thumbnail: string;
+  youtubeId: string;
+  youtubeUrl: string;
+}
+
+export const SPOTLIGHT_VIDEO: VideoArticleItem = {
+  id: "clsu-avp-urpo",
+  title: "Central Luzon State University — Research & Innovation Showcase",
+  description:
+    "Discover how CLSU and the Crops and Resources Research and Development Center advance science-driven agriculture, crop breeding, and sustainable AANR development.",
+  date: "December 2026",
+  duration: "Featured Video",
+  thumbnail: "/images/clsu-campus-banner.jpg",
+  youtubeId: "sUCMhAVgYhQ",
+  youtubeUrl: "https://www.youtube.com/watch?v=sUCMhAVgYhQ",
+};
+
+export const LATEST_VIDEO_ARTICLES: VideoArticleItem[] = [
+  {
+    id: "video-knowledge-products",
+    title: "Knowledge Products & Extension Media",
+    description: "Research monographs, farmer guides, and multimedia extension features.",
+    date: "November 2026",
+    duration: "Watch on YouTube",
+    thumbnail: "/images/facilities/multimedia-editing-and-management-operations-memo.jpg",
+    youtubeId: "sUCMhAVgYhQ",
+    youtubeUrl: "https://www.youtube.com/watch?v=sUCMhAVgYhQ",
+  },
+  {
+    id: "video-dawn-of-innovation",
+    title: "The Dawn of Agricultural Innovation",
+    description: "Climate-resilient crop varieties and research breakthroughs at CLSU.",
+    date: "October 2026",
+    duration: "Watch on YouTube",
+    thumbnail: "/images/hero/hero-pic1.jpg",
+    youtubeId: "sUCMhAVgYhQ",
+    youtubeUrl: "https://www.youtube.com/results?search_query=Central+Luzon+State+University+CRRDC+agricultural+innovation",
+  },
+  {
+    id: "video-ethics-review",
+    title: "Research Integrity & Biosafety Standards",
+    description: "Inside CLSU's laboratory protocols and responsible agricultural research.",
+    date: "November 2026",
+    duration: "Watch on YouTube",
+    thumbnail: "/images/facilities/agro-biological-research-laboratory.jpg",
+    youtubeId: "sUCMhAVgYhQ",
+    youtubeUrl: "https://www.youtube.com/results?search_query=Central+Luzon+State+University+research+laboratory",
+  },
+  {
+    id: "video-generated-technologies",
+    title: "Generated Technologies & Seed Systems",
+    description: "Field-tested crop varieties, post-harvest tools, and certified seeds.",
+    date: "November 2026",
+    duration: "Watch on YouTube",
+    thumbnail: "/images/facilities/food-product-and-development-laboratory.jpg",
+    youtubeId: "sUCMhAVgYhQ",
+    youtubeUrl: "https://www.youtube.com/results?search_query=CLSU+KAMALIG+agricultural+technologies",
+  },
+  {
+    id: "video-community-engagements",
+    title: "Community Engagements & Field Days",
+    description: "Hands-on technology transfer with Central Luzon farming communities.",
+    date: "November 2026",
+    duration: "Watch on YouTube",
+    thumbnail: "/images/divisions/crop-management-division.jpg",
+    youtubeId: "sUCMhAVgYhQ",
+    youtubeUrl: "https://www.youtube.com/results?search_query=CLSU+Research+and+Extension+farmers+field+day",
+  },
+];
 
 export const FEATURED_ARTICLE: ArticleItem = {
   slug: "university-research-program-office-urpo",
@@ -268,4 +380,55 @@ export const LATEST_ARTICLES: ArticleItem[] = [
 
 export function getArticleBySlug(slug: string): ArticleItem | undefined {
   return ALL_ARTICLES.find((a) => a.slug === slug);
+}
+
+const HONORIFIC_PREFIXES = new Set([
+  "dr.",
+  "prof.",
+  "engr.",
+  "atty.",
+  "mr.",
+  "ms.",
+  "mrs.",
+  "hon.",
+  "dir.",
+  "arch.",
+]);
+
+/**
+ * Formats long author/personnel names cleanly for compact cards
+ * (e.g. "Dr. Franz Marielle Nogoy Garcia" -> "Dr. FMNGarcia").
+ */
+export function formatCompactAuthorName(name: string, maxLength = 18): string {
+  const trimmed = name.trim();
+  if (trimmed.length <= maxLength) return trimmed;
+
+  if (trimmed.toLowerCase() === "clsu research & extension") return "CLSU R&E";
+  if (trimmed.toLowerCase() === "crrdc communications desk") return "CRRDC Comms";
+
+  const parts = trimmed.split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return trimmed;
+
+  // Handle institutional/office names without collapsing into initials+surname
+  if (
+    trimmed.includes("&") ||
+    /\b(office|division|center|unit|desk|committee|institute)\b/i.test(trimmed)
+  ) {
+    return parts.slice(0, 2).join(" ");
+  }
+
+  let prefix = "";
+  let nameParts = parts;
+  if (HONORIFIC_PREFIXES.has(parts[0].toLowerCase()) && parts.length >= 3) {
+    prefix = `${parts[0]} `;
+    nameParts = parts.slice(1);
+  }
+
+  const surname = nameParts[nameParts.length - 1];
+  const initials = nameParts
+    .slice(0, -1)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+
+  return `${prefix}${initials}${surname}`;
 }

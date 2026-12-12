@@ -18,12 +18,18 @@ export function AppNavbar() {
   const [activeLink, setActiveLink] = useState("");
 
   useEffect(() => {
-    const updateActiveLink = () =>
-      setActiveLink(
-        window.location.pathname === "/archive"
-          ? "/archive"
-          : window.location.hash,
-      );
+    const updateActiveLink = () => {
+      const path = window.location.pathname;
+      if (path.startsWith("/archive")) {
+        setActiveLink("/archive");
+      } else if (path.startsWith("/articles")) {
+        setActiveLink("/articles");
+      } else if (window.location.hash) {
+        setActiveLink(`/${window.location.hash}`);
+      } else {
+        setActiveLink("");
+      }
+    };
 
     updateActiveLink();
     window.addEventListener("hashchange", updateActiveLink);
@@ -35,11 +41,11 @@ export function AppNavbar() {
   }, []);
 
   const navItems = [
-    { name: "About", link: "#about" },
-    { name: "Divisions", link: "#divisions" },
-    { name: "Facilities", link: "#facilities" },
-    { name: "Research", link: "#research" },
-    { name: "Resources", link: "#resources" },
+    { name: "About", link: "/#about" },
+    { name: "Divisions", link: "/#divisions" },
+    { name: "Facilities", link: "/#facilities" },
+    { name: "Products", link: "/#products" },
+    { name: "Research", link: "/#research" },
     { name: "Articles", link: "/articles" },
     { name: "Archive", link: "/archive" },
   ];
@@ -51,12 +57,15 @@ export function AppNavbar() {
         <NavBody>
           <NavbarLogo />
           <NavItems items={navItems} activeLink={activeLink} />
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <NavbarButton href="/shop" variant="secondary">
               Shop Now
             </NavbarButton>
             <NavbarButton href="#contact" variant="primary">
               Contact
+            </NavbarButton>
+            <NavbarButton href="/admin/login" variant="gradient">
+              Admin Login
             </NavbarButton>
           </div>
         </NavBody>
@@ -105,6 +114,14 @@ export function AppNavbar() {
                 className="w-full py-2 text-xs"
               >
                 Contact
+              </NavbarButton>
+              <NavbarButton
+                href="/admin/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                variant="gradient"
+                className="w-full py-2 text-xs"
+              >
+                Admin Login
               </NavbarButton>
             </div>
           </MobileNavMenu>

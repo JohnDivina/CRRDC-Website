@@ -144,23 +144,14 @@ export function FacilitiesCarousel({
                     </div>
 
                     {/* Facility Details */}
-                    <div className="flex flex-col justify-between p-5 sm:p-6 md:col-span-5 md:p-8 lg:p-10">
+                    <div className="flex flex-col justify-center p-5 sm:p-6 md:col-span-5 md:p-8 lg:p-10">
                       <div>
-                        <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#008736]">
-                          {facility.designation}
-                        </span>
-                        <h3 className="mt-1.5 text-lg font-bold tracking-tight text-neutral-900 sm:text-xl lg:text-2xl leading-snug">
+                        <h3 className="text-lg font-bold tracking-tight text-neutral-900 sm:text-xl lg:text-2xl leading-snug">
                           {facility.name}
                         </h3>
                         <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
                           {facility.quote}
                         </p>
-                      </div>
-
-                      <div className="mt-4 flex items-center justify-end border-t border-neutral-200/70 pt-3 text-xs text-neutral-500">
-                        <span className="text-[11px] uppercase tracking-wider text-[#008736]/80 font-semibold">
-                          CRRDC Infrastructure
-                        </span>
                       </div>
                     </div>
                   </article>
@@ -189,7 +180,7 @@ export function FacilitiesCarousel({
                 onClick={() => goToSlide(idx)}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   idx === activeIndex
-                    ? "w-6 bg-[#008736]"
+                    ? "w-6 bg-[#009639]"
                     : "w-1.5 bg-neutral-300 hover:bg-neutral-400"
                 }`}
               />

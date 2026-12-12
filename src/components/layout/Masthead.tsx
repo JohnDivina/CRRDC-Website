@@ -9,6 +9,7 @@ import { ShoppingCart, Menu, X, UserCheck, LogIn, ArrowRight, Trash2, Sprout, La
 import { useCart } from "@/hooks/useCart";
 import { formatPHP, breakdownRiceQty } from "@/types";
 import { useLanguage } from "./LanguageContext";
+import CartModal from "@/components/catalog/CartModal";
 
 export default function Masthead() {
   const pathname = usePathname();
@@ -57,11 +58,15 @@ export default function Masthead() {
     };
   }, []);
 
+  const [cartModalOpen, setCartModalOpen] = useState(false);
+
   const handleOpenCart = (e: React.MouseEvent) => {
+    e.preventDefault();
     setMenuOpen(false);
     if (pathname === "/shop" || pathname.startsWith("/catalog")) {
-      e.preventDefault();
       window.dispatchEvent(new CustomEvent("crrdc-open-cart"));
+    } else {
+      setCartModalOpen(true);
     }
   };
 
@@ -148,7 +153,7 @@ export default function Masthead() {
 
               {/* Cart Button */}
               <Link
-                href="/cart"
+                href="/shop?openCart=true"
                 onClick={handleOpenCart}
                 className="masthead__icon-btn"
                 aria-label={`Shopping cart (${totalItems} items)`}
@@ -218,7 +223,7 @@ export default function Masthead() {
           </li>
           <li>
             <Link
-              href="/cart"
+              href="/shop?openCart=true"
               onClick={handleOpenCart}
               className="masthead__mobile-link"
               tabIndex={menuOpen ? 0 : -1}
@@ -250,6 +255,11 @@ export default function Masthead() {
           </li>
         </ul>
       </nav>
+
+      <CartModal
+        isOpen={cartModalOpen}
+        onClose={() => setCartModalOpen(false)}
+      />
 
       <style>{`
         .masthead {

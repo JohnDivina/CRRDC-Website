@@ -5,10 +5,10 @@ import { Dna, Sprout, Cpu, Share2, CheckCircle2, Award, Building2, UserCheck } f
 import { institutionData } from "@/data/institution";
 
 const pillarIcons: Record<string, React.ReactNode> = {
-  Dna: <Dna className="w-6 h-6 text-[#008736]" />,
-  Sprout: <Sprout className="w-6 h-6 text-[#008736]" />,
-  Cpu: <Cpu className="w-6 h-6 text-[#008736]" />,
-  Share2: <Share2 className="w-6 h-6 text-[#008736]" />,
+  Dna: <Dna className="w-6 h-6 text-[#009639]" />,
+  Sprout: <Sprout className="w-6 h-6 text-[#009639]" />,
+  Cpu: <Cpu className="w-6 h-6 text-[#009639]" />,
+  Share2: <Share2 className="w-6 h-6 text-[#009639]" />,
 };
 
 export function Overview() {
@@ -17,9 +17,6 @@ export function Overview() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#008736]/10 text-[#008736] text-xs font-semibold uppercase tracking-wider mb-3">
-            <span>Institutional Mandate & Profile</span>
-          </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
             Advancing Philippine Agriculture Through Scientific Excellence
           </h2>
@@ -32,10 +29,10 @@ export function Overview() {
         {/* Vision & Mission Grid */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Vision Card */}
-          <div className="rounded-xl p-6 bg-[#f7faf5] border border-[#008736]/20 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-[#008736]/5 rounded-bl-full pointer-events-none" />
+          <div className="rounded-2xl p-6 bg-[#f7faf5] shadow-[0_2px_14px_rgba(0,0,0,0.04)] relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-[#009639]/5 rounded-bl-full pointer-events-none" />
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-8 h-8 rounded-lg bg-[#008736] text-white flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-lg bg-[#009639] text-white flex items-center justify-center font-bold text-xs">
                 V
               </div>
               <h3 className="text-lg font-bold text-neutral-900">Institutional Vision</h3>
@@ -46,10 +43,10 @@ export function Overview() {
           </div>
 
           {/* Mission Card */}
-          <div className="rounded-xl p-6 bg-[#f7faf5] border border-[#008736]/20 relative overflow-hidden">
+          <div className="rounded-2xl p-6 bg-[#f7faf5] shadow-[0_2px_14px_rgba(0,0,0,0.04)] relative overflow-hidden">
             <div className="absolute top-0 right-0 w-24 h-24 bg-[#eab308]/10 rounded-bl-full pointer-events-none" />
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-8 h-8 rounded-lg bg-[#124d26] text-white flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-lg bg-[#007a2e] text-white flex items-center justify-center font-bold text-xs">
                 M
               </div>
               <h3 className="text-lg font-bold text-neutral-900">Institutional Mission</h3>
@@ -75,13 +72,13 @@ export function Overview() {
             {institutionData.pillars.map((pillar, idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-xl p-5 border border-neutral-200 shadow-sm hover:border-[#008736] hover:shadow-md transition-all group flex flex-col justify-between"
+                className="bg-white rounded-2xl p-5 shadow-[0_2px_14px_rgba(0,0,0,0.045)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(0,0,0,0.09)] group flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-12 h-12 rounded-lg bg-[#008736]/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    {pillarIcons[pillar.icon] || <Sprout className="w-6 h-6 text-[#008736]" />}
+                  <div className="w-12 h-12 rounded-lg bg-[#009639]/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    {pillarIcons[pillar.icon] || <Sprout className="w-6 h-6 text-[#009639]" />}
                   </div>
-                  <h4 className="text-base font-bold text-neutral-900 group-hover:text-[#008736] transition-colors leading-snug">
+                  <h4 className="text-base font-bold text-neutral-900 group-hover:text-[#009639] transition-colors leading-snug">
                     {pillar.title}
                   </h4>
                   <p className="mt-2 text-xs text-neutral-600 leading-relaxed">
@@ -90,7 +87,7 @@ export function Overview() {
                 </div>
                 <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-400 font-mono">
                   <span>PILLAR {String(idx + 1).padStart(2, "0")}</span>
-                  <span className="text-[#008736] font-semibold">ACTIVE THRUST</span>
+                  <span className="text-[#009639] font-semibold">ACTIVE THRUST</span>
                 </div>
               </div>
             ))}
@@ -106,7 +103,7 @@ export function Overview() {
             {institutionData.center.coreValues.map((val, idx) => (
               <div key={idx} className="p-4 rounded-lg bg-[#fbfcf9] border border-neutral-200">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#008736] flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#009639] flex-shrink-0" />
                   <h4 className="text-sm font-bold text-neutral-900">{val.title}</h4>
                 </div>
                 <p className="text-xs text-neutral-600 leading-relaxed">{val.description}</p>

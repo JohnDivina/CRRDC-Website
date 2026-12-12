@@ -1,6 +1,6 @@
 import React from "react";
 import { AppNavbar } from "@/components/layout/Navbar";
-import { ArticlesFeature } from "@/components/sections/Article/ArticlesFeature";
+import { ArticlesEditorialGrid } from "@/components/sections/Article/ArticlesEditorialGrid";
 import { VideoSpotlight } from "@/components/sections/Article/VideoSpotlight";
 import { ArticleList } from "@/components/sections/Article/ArticleList";
 import { Footer } from "@/components/sections/Footer";
@@ -11,7 +11,7 @@ export default function ArticlesPage() {
       <AppNavbar />
 
       <main id="main-content" className="flex-grow">
-        <ArticlesFeature />
+        <ArticlesEditorialGrid />
 
         <VideoSpotlight />
 

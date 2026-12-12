@@ -2,5 +2,5 @@
 import { redirect } from "next/navigation";
 
 export default function CartPage() {
-  redirect("/?openCart=true");
+  redirect("/shop?openCart=true");
 }

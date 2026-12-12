@@ -38,7 +38,7 @@ export default function LanguageToggle() {
         .floating-lang-toggle {
           position: fixed;
           bottom: 1.5rem;
-          right: 1.5rem;
+          left: 1.5rem;
           z-index: 999;
           display: inline-flex;
           align-items: center;
@@ -98,7 +98,7 @@ export default function LanguageToggle() {
         @media (max-width: 640px) {
           .floating-lang-toggle {
             bottom: 1.25rem;
-            right: 1rem;
+            left: 1rem;
           }
         }
       `}</style>

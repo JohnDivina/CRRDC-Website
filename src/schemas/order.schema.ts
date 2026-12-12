@@ -11,7 +11,7 @@ export const createOrderSchema = z.object({
   customerName: z.string().min(2, "Customer name is required"),
   orderType: z.enum(["regular", "institutional", "project", "complimentary"]).default("regular"),
   customerOrg: z.string().optional(),
-  purpose: z.string().min(2, "Please indicate the purpose of your order"),
+  purpose: z.string().optional().default("Regular Purchase"),
   preferredPickupDate: z.string().optional(),
   requestionerName: z.string().optional(),
   projectCode: z.string().optional(),
@@ -20,3 +20,10 @@ export const createOrderSchema = z.object({
 });
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+
+export const updateOrderItemsSchema = z.object({
+  guestId: z.string().min(1, "Missing order session identifier"),
+  items: z.array(orderItemSchema).min(1, "Order must keep at least 1 item"),
+});
+
+export type UpdateOrderItemsInput = z.infer<typeof updateOrderItemsSchema>;
